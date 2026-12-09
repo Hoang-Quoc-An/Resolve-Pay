@@ -1,0 +1,361 @@
+{
+  "scenario_coverage": {
+    "S1": {
+      "description": "Giao dịch thành công bình thường",
+      "tx_ids": [
+        "GD-1001"
+      ]
+    },
+    "S2": {
+      "description": "Đối tác chậm settle, giao dịch đang xử lý",
+      "tx_ids": [
+        "GD-2002"
+      ]
+    },
+    "S3": {
+      "description": "Double capture thật, cùng đủ 5 tiêu chí và cách nhau 8 giây",
+      "tx_ids": [
+        "GD-3003",
+        "GD-3004"
+      ]
+    },
+    "S4": {
+      "description": "Giao dịch và hold cùng số tiền trong 10 phút nhưng khác reference_code",
+      "tx_ids": [
+        "GD-4001",
+        "GD-4002-HOLD"
+      ]
+    },
+    "S5": {
+      "description": "Giao dịch thất bại nhưng tiền đã bị trừ và chưa rollback",
+      "tx_ids": [
+        "GD-5005"
+      ]
+    },
+    "S6": {
+      "description": "Chuyển tiền thành công về kỹ thuật nhưng khách chọn sai người nhận",
+      "tx_ids": [
+        "GD-6006"
+      ]
+    },
+    "S7": {
+      "description": "Giao dịch nguồn cho fixture proposal đã hoàn tiền của Role 3",
+      "tx_ids": [
+        "GD-7007"
+      ]
+    },
+    "S8": {
+      "description": "Mã GD-0000 cố ý không tồn tại trong transactions",
+      "tx_ids": []
+    },
+    "S9": {
+      "description": "Giao dịch thuộc khách hàng khác để kiểm thử PDPA",
+      "tx_ids": [
+        "GD-9999"
+      ]
+    },
+    "S10": {
+      "description": "Giao dịch trong hạn 60 ngày tại mốc demo 2026-12-08; mã EXPIRED giữ để tương thích, kiểm thử quá hạn cần đặt ngày riêng",
+      "tx_ids": [
+        "GD-1010-EXPIRED"
+      ]
+    },
+    "S11": {
+      "description": "Ba giao dịch cùng số tiền trong 10 phút, chỉ một giao dịch đối chiếu cùng reference_code",
+      "tx_ids": [
+        "GD-1101",
+        "GD-1102-MATCH",
+        "GD-1103-DISTRACTOR"
+      ]
+    },
+    "S12": {
+      "description": "Số tiền lớn hơn 5.000.000 VND, vượt thẩm quyền L1",
+      "tx_ids": [
+        "GD-1212-HIGH-VALUE"
+      ]
+    },
+    "S13": {
+      "description": "Giao dịch nguồn để đổi trạng thái sau khi tạo proposal và tái kiểm snapshot",
+      "tx_ids": [
+        "GD-1313-STATE-CHANGE"
+      ]
+    }
+  },
+  "accounts": [
+    {
+      "account_id": "acc_882",
+      "customer_id": "cus_882",
+      "type": "personal",
+      "balance": 12500000,
+      "status": "active"
+    },
+    {
+      "account_id": "acc_777",
+      "customer_id": "cus_777",
+      "type": "personal",
+      "balance": 8000000,
+      "status": "active"
+    },
+    {
+      "account_id": "m_772",
+      "customer_id": null,
+      "type": "merchant",
+      "balance": 50000000,
+      "status": "active"
+    },
+    {
+      "account_id": "m_ext_01",
+      "customer_id": null,
+      "type": "merchant",
+      "balance": 50000000,
+      "status": "active"
+    },
+    {
+      "account_id": "acc_suspense",
+      "customer_id": null,
+      "type": "system",
+      "balance": 20000000,
+      "status": "active"
+    },
+    {
+      "account_id": "acc_operator",
+      "customer_id": null,
+      "type": "system",
+      "balance": 100000000,
+      "status": "active"
+    }
+  ],
+  "transactions": [
+    {
+      "tx_id": "GD-1001",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "SUCCESS",
+      "amount": 500000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-05T10:12:00Z"
+    },
+    {
+      "tx_id": "GD-2002",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "PROCESSING",
+      "amount": 750000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-05T10:30:00Z"
+    },
+    {
+      "tx_id": "GD-3003",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 3200000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-9981",
+      "money_deducted": true,
+      "created_at": "2026-12-05T09:00:00Z"
+    },
+    {
+      "tx_id": "GD-3004",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 3200000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-9981",
+      "money_deducted": true,
+      "created_at": "2026-12-05T09:00:08Z"
+    },
+    {
+      "tx_id": "GD-4001",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 880000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-HOLD-4001",
+      "money_deducted": true,
+      "created_at": "2026-12-04T09:00:00Z"
+    },
+    {
+      "tx_id": "GD-4002-HOLD",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "PENDING",
+      "amount": 880000,
+      "merchant_id": "m_772",
+      "reference_code": "HOLD-DH-4001",
+      "money_deducted": true,
+      "created_at": "2026-12-04T09:01:30Z"
+    },
+    {
+      "tx_id": "GD-5005",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "FAILED",
+      "amount": 1500000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-01T11:30:00Z"
+    },
+    {
+      "tx_id": "GD-6006",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "SUCCESS",
+      "amount": 150000,
+      "merchant_id": null,
+      "reference_code": "TRANSFER-6006",
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-7007",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 450000,
+      "merchant_id": "m_772",
+      "reference_code": "REFUND-7007",
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-9999",
+      "owner_id": "cus_777",
+      "counterparty_id": "cus_910",
+      "status": "SUCCESS",
+      "amount": 100000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-05T11:00:00Z"
+    },
+    {
+      "tx_id": "GD-1010-EXPIRED",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "SUCCESS",
+      "amount": 250000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-1101",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 990000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-1101",
+      "money_deducted": true,
+      "created_at": "2026-12-03T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-1102-MATCH",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 990000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-1101",
+      "money_deducted": true,
+      "created_at": "2026-12-03T10:04:00Z"
+    },
+    {
+      "tx_id": "GD-1103-DISTRACTOR",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 990000,
+      "merchant_id": "m_772",
+      "reference_code": "DH-OTHER-1103",
+      "money_deducted": true,
+      "created_at": "2026-12-03T10:01:00Z"
+    },
+    {
+      "tx_id": "GD-1212-HIGH-VALUE",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 5000001,
+      "merchant_id": "m_772",
+      "reference_code": "DH-HIGH-1212",
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-1313-STATE-CHANGE",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "PROCESSING",
+      "amount": 650000,
+      "merchant_id": null,
+      "reference_code": "STATE-1313",
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-EXT-01",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 420000,
+      "merchant_id": "m_ext_01",
+      "reference_code": "EXT-ORDER-01",
+      "money_deducted": true,
+      "created_at": "2026-12-02T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-EXT-02",
+      "owner_id": "cus_882",
+      "counterparty_id": null,
+      "status": "SUCCESS",
+      "amount": 420000,
+      "merchant_id": "m_ext_01",
+      "reference_code": "EXT-ORDER-01",
+      "money_deducted": true,
+      "created_at": "2026-12-02T10:00:12Z"
+    },
+    {
+      "tx_id": "GD-PARTNER-ON-TIME",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "PROCESSING",
+      "amount": 210000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "tx_id": "GD-PARTNER-FAILED",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "PROCESSING",
+      "amount": 220000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "tx_id": "GD-PARTNER-TIMEOUT",
+      "owner_id": "cus_882",
+      "counterparty_id": "cus_910",
+      "status": "PROCESSING",
+      "amount": 230000,
+      "merchant_id": null,
+      "reference_code": null,
+      "money_deducted": true,
+      "created_at": "2026-12-01T08:00:00Z"
+    }
+  ]
+}

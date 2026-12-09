@@ -1,0 +1,6 @@
+[
+  {"tx_id":"GD-1001","owner_id":"cus_882","amount":500000,"status":"SUCCESS"},
+  {"tx_id":"GD-2002","owner_id":"cus_882","amount":750000,"status":"PROCESSING"},
+  {"tx_id":"GD-3003","owner_id":"cus_882","amount":3200000,"status":"SUCCESS"},
+  {"tx_id":"GD-3004","owner_id":"cus_882","amount":3200000,"status":"SUCCESS"}
+]

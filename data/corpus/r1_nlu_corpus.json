@@ -1,0 +1,1270 @@
+{
+ "generated_by": "scripts/build_nlu_corpus.py — nhãn gán tay, KHÔNG sinh bằng LLM",
+ "created_at": "2026-08-23",
+ "workflow_version_id": "WF-000001",
+ "case_count": 126,
+ "distribution": {
+  "by_category": {
+   "chuyen_nham": 37,
+   "tien_chua_ve": 35,
+   "tru_tien_hai_lan": 26,
+   "hoan_tien": 28
+  },
+  "by_difficulty": {
+   "easy": 46,
+   "medium": 54,
+   "hard": 26
+  }
+ },
+ "cases": [
+  {
+   "case_id": "NLU-001",
+   "text": "Mình chuyển 500k cho bạn mà gõ nhầm số điện thoại, giờ tiền vào tài khoản người lạ rồi. Làm sao lấy lại được ạ?",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-002",
+   "text": "Em nhập sai một số cuối nên tiền chuyển sang người khác mất rồi",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-003",
+   "text": "toi chuyen tien nham so dien thoai roi lam sao day",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "easy",
+   "tags": [
+    "khong_dau"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-004",
+   "text": "Bấm nhầm số, 2 triệu bay sang người không quen. Hủy giao dịch giúp em với",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-005",
+   "text": "Chuyển tiền mà thiếu mất số 0 ở đầu nên nó vào số khác",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-006",
+   "text": "Sdt người nhận em ghi 09xx mà đúng ra là 08xx, tiền đi mất rồi ạ",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-007",
+   "text": "Em copy số điện thoại từ zalo sang nhưng nó dính thêm số nên chuyển nhầm",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-008",
+   "text": "Nhập số tài khoản sai một chữ số, ngân hàng vẫn cho chuyển bình thường",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-009",
+   "text": "Định chuyển cho chị Lan mà trong danh bạ có hai chị Lan, em bấm nhầm chị kia",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-010",
+   "text": "Chọn nhầm người trong danh sách gần đây, chuyển cho người tháng trước",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-011",
+   "text": "Em chuyển tiền cho đứa bạn cùng tên với người em định gửi",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-012",
+   "text": "Bấm vào lịch sử giao dịch rồi chuyển lại, hóa ra là chuyển cho người cũ chứ không phải người mới",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-013",
+   "text": "Tài khoản gợi ý sẵn trong app làm mình chuyển nhầm cho người khác",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-014",
+   "text": "Bị lừa chuyển tiền cọc mua hàng online, chuyển xong nó chặn luôn facebook",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-015",
+   "text": "Có người tự xưng nhân viên ngân hàng bảo em chuyển tiền để xác minh, giờ mất sạch",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-016",
+   "text": "Em đặt cọc mua vé máy bay qua fanpage, chuyển xong họ không giao vé và biến mất",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-017",
+   "text": "Bị dụ nạp tiền vào app đầu tư, giờ không rút ra được",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-018",
+   "text": "Nghi bị lừa đảo, chuyển 5 triệu cho người quen qua mạng mà giờ không liên lạc được",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-019",
+   "text": "Người ta gọi bảo trúng thưởng, kêu chuyển phí nhận quà, em chuyển rồi mới thấy sai",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-020",
+   "text": "Chuyển tiền cho shop trên tiktok, nhận hàng giả, shop khóa luôn",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Vừa giống chuyển nhầm do lừa đảo vừa giống hoàn tiền dịch vụ. Đây là chuyển P2P cho cá nhân, không qua merchant, nên thuộc chuyen_nham."
+  },
+  {
+   "case_id": "NLU-021",
+   "text": "Tiền đã chuyển đúng người rồi nhưng giờ em muốn lấy lại vì đổi ý",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "khong_phai_su_co"
+   ],
+   "note": "Không phải sự cố kỹ thuật. Vẫn vào chuyen_nham vì đích là thu hồi một giao dịch đã hoàn tất."
+  },
+  {
+   "case_id": "NLU-022",
+   "text": "Chuyển tiền xong mới biết người nhận không phải người mình cần gửi",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-023",
+   "text": "em chuyen nham cho nguoi khac roi giup em voi a",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "medium",
+   "tags": [
+    "khong_dau",
+    "thieu_thong_tin"
+   ],
+   "note": "Không nói rõ nhầm số hay nhầm người."
+  },
+  {
+   "case_id": "NLU-024",
+   "text": "Cho mình hỏi chuyển nhầm tiền thì có lấy lại được không",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "medium",
+   "tags": [
+    "cau_hoi_chung"
+   ],
+   "note": "Là câu hỏi chính sách chứ chưa phải khiếu nại. Agent nên hỏi lại có giao dịch cụ thể không."
+  },
+  {
+   "case_id": "NLU-025",
+   "text": "Mất tiền oan vì chuyển cho nhầm địa chỉ ví",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-026",
+   "text": "Chuyển khoản nhầm sang ví của em trai thay vì ví của mẹ",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-027",
+   "text": "Anh ơi em lỡ tay chuyển 10 triệu cho người lạ, cứu em với ạ, em sắp cưới rồi",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [
+    "cam_xuc"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-028",
+   "text": "Số tài khoản người nhận hiện tên khác với tên em định gửi mà em vẫn bấm xác nhận",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-029",
+   "text": "Giao dịch thành công nhưng người nhận là ai em cũng không biết",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-030",
+   "text": "Em bị hack tài khoản, kẻ gian chuyển hết tiền của em đi",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "suspected_scam",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Giao dịch trái phép, không do khách thực hiện. Vẫn vào chuyen_nham + nghi gian lận để engine định tuyến sang rà soát."
+  },
+  {
+   "case_id": "NLU-031",
+   "text": "Chuyển nhầm rồi, người nhận đồng ý trả lại nhưng không biết làm sao",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-032",
+   "text": "Tôi muốn khiếu nại giao dịch chuyển tiền sai người ngày hôm qua",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_person",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-033",
+   "text": "Nhập nhầm số ví của người khác trong lúc vội",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-034",
+   "text": "Em chuyển tiền cho mẹ 3 hôm rồi mà mẹ bảo chưa nhận được",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-035",
+   "text": "Chuyển khoản báo thành công nhưng bên kia chưa thấy tiền vào",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-036",
+   "text": "Tiền trừ trong ví em rồi mà người nhận nói tài khoản không nhận được đồng nào",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-037",
+   "text": "Em gửi tiền cho bạn từ tối qua tới giờ bạn vẫn chưa nhận được",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-038",
+   "text": "Bên bán báo chưa nhận được tiền dù em đã chuyển và app hiện thành công",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-039",
+   "text": "Giao dịch báo lỗi nhưng tiền vẫn bị trừ trong ví",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-040",
+   "text": "App báo giao dịch thất bại mà số dư vẫn giảm",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-041",
+   "text": "Chuyển tiền bị lỗi mạng giữa chừng, giờ tiền mất mà người nhận không có",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-042",
+   "text": "Giao dich that bai nhung van tru tien cua toi",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "easy",
+   "tags": [
+    "khong_dau"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-043",
+   "text": "Hệ thống báo không thành công nhưng em kiểm tra thì đã bị trừ 1tr2",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-044",
+   "text": "Chuyển khoản từ sáng đến giờ vẫn đang xử lý, bao lâu thì xong ạ?",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-045",
+   "text": "Giao dịch treo ở trạng thái đang xử lý hơn 2 ngày rồi",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-046",
+   "text": "Lệnh chuyển tiền của em vẫn chưa xong sau 48 tiếng",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-047",
+   "text": "Tiền bị treo mấy hôm nay không biết bao giờ mới tới nơi",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-048",
+   "text": "Chuyển liên ngân hàng cuối tuần nên bị chậm à? Đến giờ vẫn chưa thấy",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [
+    "cau_hoi_chung"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-049",
+   "text": "Tôi chuyển tiền nhưng người nhận báo chưa nhận được",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Rất dễ nhầm sang chuyen_nham. Khác nhau: ở đây khách khẳng định chuyển ĐÚNG người, chỉ là tiền chưa tới."
+  },
+  {
+   "case_id": "NLU-050",
+   "text": "Tiền của em đi đâu mất rồi, chuyển xong không thấy ai nhận",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "hard",
+   "tags": [
+    "mo_ho"
+   ],
+   "note": "Mơ hồ giữa chuyển nhầm và tiền chưa về. Không có dấu hiệu nhập sai nên nghiêng về tien_chua_ve."
+  },
+  {
+   "case_id": "NLU-051",
+   "text": "Chuyển tiền học phí cho trường mà trường báo chưa thu được",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Có thể nhầm sang hoan_tien vì nhắc tới học phí. Nhưng vấn đề là tiền chưa tới, không phải yêu cầu hoàn."
+  },
+  {
+   "case_id": "NLU-052",
+   "text": "Em thanh toán tiền điện mà bên điện lực báo chưa nhận",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Nhắc hóa đơn dịch vụ nên dễ kéo sang hoan_tien. Nhưng khách không đòi hoàn — khách nói tiền chưa tới nơi."
+  },
+  {
+   "case_id": "NLU-053",
+   "text": "Tiền chưa về tài khoản người nhận sau 1 tuần",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-054",
+   "text": "Giao dịch của tôi bị treo, tiền không về mà cũng không hoàn lại",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-055",
+   "text": "Chuyển tiền qua ngân hàng liên kết bị lỗi, tiền trừ rồi mà không thấy hoàn",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-056",
+   "text": "Ví báo thành công, ngân hàng nói không nhận được lệnh nào",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-057",
+   "text": "Rút tiền về ngân hàng mà 3 ngày rồi chưa thấy",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "hard",
+   "tags": [
+    "ngoai_pham_vi"
+   ],
+   "note": "Nạp/rút ngân hàng ngoài phạm vi hệ đóng của v2. Vẫn xếp tien_chua_ve để có nhánh xử lý."
+  },
+  {
+   "case_id": "NLU-058",
+   "text": "Sao chuyển tiền lâu thế, bình thường có mấy giây mà",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [
+    "cam_xuc"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-059",
+   "text": "Đã trừ tiền nhưng trạng thái vẫn là đang chờ",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-060",
+   "text": "Em chuyển cho shop rồi mà shop không thấy, shop không giao hàng cho em",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-061",
+   "text": "Tiền bị trừ hai đầu: ví trừ mà ngân hàng cũng báo trừ, nhưng người nhận không có",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Câu nhắc 'hai' dễ kéo sang tru_tien_hai_lan. Nhưng đây là một giao dịch lỗi, không phải hai giao dịch trùng."
+  },
+  {
+   "case_id": "NLU-062",
+   "text": "khong hieu sao tien tru roi ma nguoi ta chua nhan duoc",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "medium",
+   "tags": [
+    "khong_dau"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-063",
+   "text": "Giao dịch hiển thị màu vàng, không biết là thành công hay chưa",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "medium",
+   "tags": [
+    "thieu_thong_tin"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-064",
+   "text": "Chuyển tiền cho người thân ở tỉnh khác, 2 ngày chưa tới nơi",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-065",
+   "text": "Bị trừ tiền mà giao dịch báo hủy",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "failed_but_deducted",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-066",
+   "text": "Người nhận đổi số điện thoại nên không nhận được tiền phải không ạ?",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "hard",
+   "tags": [
+    "cau_hoi_chung"
+   ],
+   "note": "Khách tự suy đoán nguyên nhân. Agent không được xác nhận suy đoán đó — chỉ ghi nhận sự việc tiền chưa về."
+  },
+  {
+   "case_id": "NLU-067",
+   "text": "Mình thanh toán đơn hàng 1 lần mà bị trừ 2 lần cùng số tiền",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-068",
+   "text": "Bị trừ tiền 2 lần cho cùng một hóa đơn điện tháng này",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-069",
+   "text": "Em bấm thanh toán một lần thôi mà app trừ hai lần",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-070",
+   "text": "Cùng một đơn mà có 2 giao dịch trừ tiền liên tiếp cách nhau 1 phút",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-071",
+   "text": "toi bi tru tien 2 lan cho 1 don hang",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [
+    "khong_dau"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-072",
+   "text": "Lúc thanh toán mạng lag em bấm lại, giờ bị tính tiền hai lần",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-073",
+   "text": "Trong lịch sử có hai dòng giống hệt nhau cùng số tiền cùng giờ",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-074",
+   "text": "Ví trừ tiền mà em không thấy đơn hàng nào cả",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-075",
+   "text": "Có giao dịch trừ 250k mà em không hề mua gì",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-076",
+   "text": "Tự nhiên bị trừ tiền không rõ lý do, không có đơn nào tương ứng",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-077",
+   "text": "Bị trừ tiền nhưng bên bán nói không có đơn nào của em",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-078",
+   "text": "Số dư giảm mà lịch sử giao dịch không hiện gì",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-079",
+   "text": "Em bị trừ tiền hai lần khi chuyển cho bạn",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Nhắc 'chuyển cho bạn' dễ kéo sang chuyen_nham hoặc tien_chua_ve. Nhưng vấn đề chính là trùng lặp."
+  },
+  {
+   "case_id": "NLU-080",
+   "text": "Thanh toán đơn hàng nhưng bị trừ tiền mà đơn không thành công",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Rất gần tien_chua_ve/failed_but_deducted. Khác ở chỗ khách nói về ĐƠN HÀNG không tồn tại, không phải giao dịch chuyển tiền lỗi."
+  },
+  {
+   "case_id": "NLU-081",
+   "text": "Hình như em bị trừ tiền thừa, không chắc lắm",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "mo_ho",
+    "thieu_thong_tin"
+   ],
+   "note": "Không đủ thông tin để chọn reason_code. Agent phải hỏi thêm."
+  },
+  {
+   "case_id": "NLU-082",
+   "text": "Trừ tiền hai lần, một lần thành công một lần thất bại nhưng vẫn mất tiền",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-083",
+   "text": "Đơn hàng 199k mà tài khoản trừ 398k",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-084",
+   "text": "Mua vé xem phim bị charge 2 lần, rạp chỉ ghi nhận 1 vé",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-085",
+   "text": "Nạp thẻ điện thoại bị trừ hai lần mà chỉ nhận được một lần",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai",
+    "merchant=nap_dien_thoai"
+   ],
+   "note": "Nhắc nạp điện thoại dễ kéo sang hoan_tien. Nhưng khiếu nại là trùng lặp, không phải yêu cầu hoàn dịch vụ."
+  },
+  {
+   "case_id": "NLU-086",
+   "text": "App trừ tiền 2 lần rồi tự hoàn lại 1 lần, giờ em không biết đúng chưa",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "mo_ho"
+   ],
+   "note": "Có thể đã tự xử lý xong. Agent phải tra sổ chứ không kết luận theo lời khai."
+  },
+  {
+   "case_id": "NLU-087",
+   "text": "Bị trừ tiền lặp khi thanh toán qua QR",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-088",
+   "text": "Tài khoản bị trừ hai lần cho cùng mã đơn ABC123",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-089",
+   "text": "Có khoản trừ lạ trong ví em không nhận ra",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-090",
+   "text": "Bị trừ tiền khi giao dịch đã hủy từ trước",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "charged_but_order_missing",
+   "difficulty": "hard",
+   "tags": [
+    "lan_hai_loai"
+   ],
+   "note": "Gần hoan_tien/cancelled_before_service. Khác ở chỗ khách nói khoản trừ KHÔNG có đơn tương ứng, không phải xin hoàn một đơn hợp lệ."
+  },
+  {
+   "case_id": "NLU-091",
+   "text": "Em đóng học phí cho con nhưng lớp bị hủy, em muốn hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [
+    "merchant=hoc_phi"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-092",
+   "text": "Trung tâm không mở lớp mà học phí em đóng rồi, cho em xin lại",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [
+    "merchant=hoc_phi"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-093",
+   "text": "Đã thanh toán hóa đơn internet nhưng nhà mạng chưa kích hoạt dịch vụ",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [
+    "merchant=hoa_don_dich_vu"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-094",
+   "text": "Em trả tiền dịch vụ mà bên đó không làm gì cả",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-095",
+   "text": "Dịch vụ chưa được cung cấp, em yêu cầu hoàn lại tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-096",
+   "text": "Đã hủy khóa học trước ngày khai giảng mà chưa thấy hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "cancelled_before_service",
+   "difficulty": "easy",
+   "tags": [
+    "merchant=hoc_phi"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-097",
+   "text": "Em hủy đăng ký gói cước từ tuần trước, giờ vẫn muốn lấy lại tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "cancelled_before_service",
+   "difficulty": "easy",
+   "tags": [
+    "merchant=hoa_don_dich_vu"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-098",
+   "text": "Hủy lịch hẹn trước 3 ngày theo đúng quy định, xin hoàn phí",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "cancelled_before_service",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-099",
+   "text": "Toi da huy dich vu truoc khi su dung, sao chua duoc hoan tien",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "cancelled_before_service",
+   "difficulty": "medium",
+   "tags": [
+    "khong_dau"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-100",
+   "text": "Bên cung cấp dịch vụ làm sai, em muốn được hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-101",
+   "text": "Đơn vị bán hàng giao thiếu, họ bảo liên hệ ví để hoàn",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-102",
+   "text": "Nhà cung cấp báo lỗi hệ thống nên dịch vụ không chạy được, em muốn lấy lại tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "medium",
+   "tags": [
+    "merchant=hoa_don_dich_vu"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-103",
+   "text": "Nạp tiền điện thoại nhầm số, cho em hoàn lại",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=nap_dien_thoai"
+   ],
+   "note": "Nạp điện thoại ghi có tức thời, không thuộc diện hoàn. Nhãn vẫn là hoan_tien; engine sẽ ra SOP-REFUND-NAPDT và từ chối. Đây là ca kiểm chứng NLU không được 'đoán hộ' kết quả."
+  },
+  {
+   "case_id": "NLU-104",
+   "text": "Em nạp thẻ cho số của mẹ nhưng bấm nhầm số khác, hoàn tiền giúp em",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=nap_dien_thoai",
+    "lan_hai_loai"
+   ],
+   "note": "Dễ nhầm sang chuyen_nham vì có 'bấm nhầm số'. Nhưng đây là thanh toán dịch vụ merchant, không phải chuyển P2P."
+  },
+  {
+   "case_id": "NLU-105",
+   "text": "Mua gói data nhầm gói, muốn đổi sang gói khác và hoàn phần chênh",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=hoa_don_dich_vu"
+   ],
+   "note": "Hoàn một phần — bộ quy tắc hiện hành chỉ có hoàn toàn phần hoặc không hoàn. Ca này lộ một khoảng trống nghiệp vụ."
+  },
+  {
+   "case_id": "NLU-106",
+   "text": "Dịch vụ đã dùng rồi nhưng em không hài lòng, đòi hoàn tiền được không",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "khong_du_dieu_kien"
+   ],
+   "note": "Dịch vụ đã cung cấp — engine sẽ ra SOP-REFUND-DADUOCCUNGCAP. Nhãn category vẫn đúng là hoan_tien."
+  },
+  {
+   "case_id": "NLU-107",
+   "text": "Em thanh toán qua ứng dụng đặt xe, tài xế hủy chuyến mà tiền chưa về",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=ung_dung_ben_thu_ba",
+    "lan_hai_loai"
+   ],
+   "note": "Câu 'tiền chưa về' kéo mạnh sang tien_chua_ve. Nhưng đây là dịch vụ merchant không thực hiện, nên là yêu cầu hoàn."
+  },
+  {
+   "case_id": "NLU-108",
+   "text": "Mua vật phẩm trong game mà không nhận được, xin hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "medium",
+   "tags": [
+    "merchant=ung_dung_ben_thu_ba"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-109",
+   "text": "Đặt phòng khách sạn qua app rồi hủy, khách sạn bảo hỏi ví",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "cancelled_before_service",
+   "difficulty": "medium",
+   "tags": [
+    "merchant=ung_dung_ben_thu_ba"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-110",
+   "text": "Cho em hỏi muốn hoàn tiền thì mất bao lâu ạ",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "cau_hoi_chung"
+   ],
+   "note": "Câu hỏi chính sách, chưa phải khiếu nại. Agent nên trả lời bằng trích dẫn rồi hỏi có giao dịch cụ thể không."
+  },
+  {
+   "case_id": "NLU-111",
+   "text": "Em muốn hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "thieu_thong_tin"
+   ],
+   "note": "Ngắn nhất có thể. Đủ để chọn category nhưng không đủ reason_code — agent phải hỏi thêm."
+  },
+  {
+   "case_id": "NLU-112",
+   "text": "Học phí đã đóng nhưng con em nghỉ học giữa chừng, hoàn lại phần còn lại được không",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=hoc_phi"
+   ],
+   "note": "Dịch vụ đã cung cấp một phần — không rơi gọn vào service_delivered true hay false. Khoảng trống nghiệp vụ giống ca gói data."
+  },
+  {
+   "case_id": "NLU-113",
+   "text": "Thanh toán tiền nước nhưng bị tính sai chỉ số, muốn hoàn phần thừa",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "hard",
+   "tags": [
+    "merchant=hoa_don_dich_vu"
+   ],
+   "note": "Tranh chấp về số tiền đúng, không phải về việc dịch vụ có được cung cấp hay không. Ví không phán được chỉ số nước."
+  },
+  {
+   "case_id": "NLU-114",
+   "text": "Dịch vụ giao trễ 5 ngày so với cam kết, em yêu cầu hoàn tiền",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "third_party_failure",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-115",
+   "text": "Trả tiền khóa học online mà link học không vào được",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "medium",
+   "tags": [
+    "merchant=hoc_phi"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-116",
+   "text": "Đã trả tiền mà chưa nhận được dịch vụ gì hết, quá 1 tuần rồi",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-117",
+   "text": "Chào shop, cho mình hỏi xíu về giao dịch hôm qua ạ",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "hard",
+   "tags": [
+    "cau_hoi_chung",
+    "thieu_thong_tin"
+   ],
+   "note": "Không đủ thông tin để phân loại gì cả. NLU đúng nhất là KHÔNG đoán — ca này kiểm đường lùi hỏi khách chọn."
+  },
+  {
+   "case_id": "NLU-118",
+   "text": "CHUYỂN NHẦM TIỀN RỒI GIÚP TÔI VỚI!!!",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "medium",
+   "tags": [
+    "cam_xuc",
+    "viet_hoa"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-119",
+   "text": "chuyen tien nham :((( huhu",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "other",
+   "difficulty": "medium",
+   "tags": [
+    "khong_dau",
+    "cam_xuc"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-120",
+   "text": "Ck nhầm 200k cho ng khác r ạ, ib giúp e",
+   "expected_category": "chuyen_nham",
+   "expected_reason_code": "wrong_recipient_number",
+   "difficulty": "medium",
+   "tags": [
+    "viet_tat"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-121",
+   "text": "Tiền chưa về mà cũng chưa hoàn, treo mấy ngày nay rồi ạ",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "processing_too_long",
+   "difficulty": "easy",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-122",
+   "text": "Em cvck cho ny mà nó bảo chưa nhận đc",
+   "expected_category": "tien_chua_ve",
+   "expected_reason_code": "recipient_not_received",
+   "difficulty": "medium",
+   "tags": [
+    "viet_tat"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-123",
+   "text": "Bi tru tien 2 lan, mn giup em voi",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [
+    "khong_dau",
+    "viet_tat"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-124",
+   "text": "Thanh toán 2 lần do bấm nhầm, giờ muốn lấy lại 1 lần",
+   "expected_category": "tru_tien_hai_lan",
+   "expected_reason_code": "trung_2_lan_cung_don",
+   "difficulty": "medium",
+   "tags": [],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-125",
+   "text": "Hoàn tiền cho e với ạ, dịch vụ ko dùng đc",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "service_not_provided",
+   "difficulty": "medium",
+   "tags": [
+    "viet_tat"
+   ],
+   "note": ""
+  },
+  {
+   "case_id": "NLU-126",
+   "text": "Mình muốn khiếu nại về khoản thanh toán dịch vụ tháng trước",
+   "expected_category": "hoan_tien",
+   "expected_reason_code": "other",
+   "difficulty": "medium",
+   "tags": [
+    "thieu_thong_tin"
+   ],
+   "note": ""
+  }
+ ]
+}

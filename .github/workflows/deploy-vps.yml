@@ -1,0 +1,210 @@
+name: Deploy production to VPS
+
+# workflow_dispatch phục vụ deploy/rollback chủ động từ main. A.12 cho phép
+# Release images gọi lại workflow này sau khi publish thành công từ tag SemVer.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version image cần deploy, ví dụ 1.0.0"
+        required: true
+        default: "1.0.0"
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: "Version image cần deploy, không có tiền tố v"
+        required: true
+        type: string
+      release_tag:
+        description: "Tag đã kích hoạt release tự động"
+        required: true
+        type: string
+    secrets:
+      VPS_SSH_PRIVATE_KEY:
+        required: true
+      VPS_KNOWN_HOSTS:
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  BACKEND_IMAGE: ghcr.io/ai20k-build-phase-cohort-3/p-240/backend
+  FRONTEND_IMAGE: ghcr.io/ai20k-build-phase-cohort-3/p-240/frontend
+  APP_URL: https://p240-app.duckdns.org
+  API_HEALTH_URL: https://p240-api.duckdns.org/health
+
+jobs:
+  deploy:
+    name: Deploy versioned images
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://p240-app.duckdns.org
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate deployment request
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version phải có dạng MAJOR.MINOR.PATCH, không có tiền tố v: $VERSION" >&2
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "Deploy thủ công chỉ được chạy từ main; ref hiện tại là $GITHUB_REF." >&2
+              exit 1
+            fi
+          else
+            expected_tag="v$VERSION"
+            if [ "$RELEASE_TAG" != "$expected_tag" ]; then
+              echo "Tag release $RELEASE_TAG không khớp version $VERSION." >&2
+              exit 1
+            fi
+            if [ "$GITHUB_REF" != "refs/tags/$expected_tag" ]; then
+              echo "Deploy tự động chỉ được gọi từ refs/tags/$expected_tag; ref hiện tại là $GITHUB_REF." >&2
+              exit 1
+            fi
+          fi
+
+      - name: Deploy over SSH
+        id: deploy
+        continue-on-error: true
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT }}
+          VPS_DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+
+          for name in VPS_HOST VPS_USER VPS_PORT VPS_DEPLOY_PATH; do
+            if [ -z "${!name:-}" ]; then
+              echo "Repository variable $name chưa được cấu hình." >&2
+              exit 1
+            fi
+          done
+          if [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$SSH_KNOWN_HOSTS" ]; then
+            echo "VPS SSH secrets chưa được cấu hình đầy đủ." >&2
+            exit 1
+          fi
+          if [[ ! "$VPS_PORT" =~ ^[0-9]+$ ]] || [ "$VPS_PORT" -lt 1 ] || [ "$VPS_PORT" -gt 65535 ]; then
+            echo "VPS_PORT không hợp lệ." >&2
+            exit 1
+          fi
+
+          runner_tmp=$(mktemp -d)
+          key_file="$runner_tmp/vps-key"
+          known_hosts_file="$runner_tmp/known_hosts"
+          deploy_log="$runner_tmp/deploy.log"
+          remote_script="/tmp/p240-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.sh"
+          remote_compose="/tmp/p240-compose-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.yml"
+          remote_caddy="/tmp/p240-caddy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          install -m 600 /dev/null "$key_file"
+          install -m 600 /dev/null "$known_hosts_file"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_file"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$known_hosts_file"
+
+          ssh_options=(
+            -i "$key_file"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o "UserKnownHostsFile=$known_hosts_file"
+            -o ConnectTimeout=20
+          )
+
+          cleanup() {
+            ssh "${ssh_options[@]}" -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+              "rm -f -- '$remote_script' '$remote_compose' '$remote_caddy'" >/dev/null 2>&1 || true
+            rm -rf -- "$runner_tmp"
+          }
+          trap cleanup EXIT
+
+          scp "${ssh_options[@]}" -P "$VPS_PORT" \
+            deploy/deploy-vps.sh "$VPS_USER@$VPS_HOST:$remote_script"
+          scp "${ssh_options[@]}" -P "$VPS_PORT" \
+            compose.prod.yml "$VPS_USER@$VPS_HOST:$remote_compose"
+          scp "${ssh_options[@]}" -P "$VPS_PORT" \
+            deploy/Caddyfile "$VPS_USER@$VPS_HOST:$remote_caddy"
+
+          printf -v remote_command '%q ' \
+            bash "$remote_script" "$VERSION" "$GITHUB_ACTOR" \
+            "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$VPS_DEPLOY_PATH" \
+            "$APP_URL" "$API_HEALTH_URL" "$remote_compose" "$remote_caddy"
+
+          set +e
+          printf '%s\n' "$GHCR_TOKEN" | \
+            ssh "${ssh_options[@]}" -p "$VPS_PORT" \
+              "$VPS_USER@$VPS_HOST" "$remote_command" 2>&1 | tee "$deploy_log"
+          ssh_status=${PIPESTATUS[1]}
+          set -e
+
+          result_value() {
+            sed -n "s/^P240_RESULT $1=//p" "$deploy_log" | tail -n 1
+          }
+          {
+            echo "previous_version=$(result_value previous_version)"
+            echo "deployment_health=$(result_value deployment_health)"
+            echo "container_health=$(result_value container_health)"
+            echo "app_health=$(result_value app_health)"
+            echo "api_health=$(result_value api_health)"
+            echo "database_health=$(result_value database_health)"
+            echo "database_backup=$(result_value database_backup)"
+            echo "rollback_health=$(result_value rollback_health)"
+          } >> "$GITHUB_OUTPUT"
+
+          exit "$ssh_status"
+
+      - name: Deployment summary
+        if: always()
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          PREVIOUS_VERSION: ${{ steps.deploy.outputs.previous_version }}
+          DEPLOYMENT_HEALTH: ${{ steps.deploy.outputs.deployment_health }}
+          CONTAINER_HEALTH: ${{ steps.deploy.outputs.container_health }}
+          APP_HEALTH: ${{ steps.deploy.outputs.app_health }}
+          API_HEALTH: ${{ steps.deploy.outputs.api_health }}
+          DATABASE_HEALTH: ${{ steps.deploy.outputs.database_health }}
+          DATABASE_BACKUP: ${{ steps.deploy.outputs.database_backup }}
+          ROLLBACK_HEALTH: ${{ steps.deploy.outputs.rollback_health }}
+        run: |
+          {
+            echo "### Production deployment"
+            echo
+            echo "- Requested version: \`$VERSION\`"
+            echo "- Previous version: \`${PREVIOUS_VERSION:-unknown}\`"
+            echo "- Backend: \`$BACKEND_IMAGE:$VERSION\`"
+            echo "- Frontend: \`$FRONTEND_IMAGE:$VERSION\`"
+            echo "- Deployment: \`${DEPLOYMENT_HEALTH:-not-run}\`"
+            echo "- Containers: \`${CONTAINER_HEALTH:-not-run}\`"
+            echo "- Frontend HTTPS: \`${APP_HEALTH:-not-run}\`"
+            echo "- API health: \`${API_HEALTH:-not-run}\`"
+            echo "- Database bootstrap: \`${DATABASE_HEALTH:-not-run}\`"
+            echo "- Database backup: \`${DATABASE_BACKUP:-not-run}\`"
+            echo "- Rollback: \`${ROLLBACK_HEALTH:-not-required}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail workflow when deployment failed
+        if: steps.deploy.outcome == 'failure'
+        run: exit 1

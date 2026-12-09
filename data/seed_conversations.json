@@ -1,0 +1,563 @@
+{
+ "generated_by": "scripts/build_conversation_fixture.py",
+ "created_at": "2026-08-23",
+ "spec": "docs/02-nghiep-vu/03-chinh-sach-va-hoi-thoai.md",
+ "conversation_count": 11,
+ "message_count": 57,
+ "distribution": {
+  "by_phase": {
+   "OPEN": 2,
+   "ENDED": 3,
+   "LOCKED": 6
+  }
+ },
+ "fixture_findings": [
+  "ĐÃ XỬ LÝ ở v3 — generate_cskh_response_node trước đây không có câu riêng cho EXECUTED và REJECTED nên cả hai rơi vào nhánh mặc định: khách được hoàn tiền và khách bị từ chối nhận CÙNG một câu. CNV-004 và CNV-005 phơi ra điều này; R2 đã bổ sung hai nhánh câu chữ và hai message cuối ở đây lấy nguyên văn từ chúng.",
+  "Thread ESCALATED_FRAUD (CNV-009) cần kiểm quyền theo TRẠNG THÁI TICKET, không chỉ owner guard. Chủ thread vẫn là khách, nhưng chỉ security_officer được đọc.",
+  "CNV-010 là ngoại lệ EXECUTION_FAILED. Test nào khẳng định 'mọi SETTLED_STATES đều đóng thread' sẽ sai — và sẽ được viết ra nếu không có ca này trong fixture."
+ ],
+ "conversations": [
+  {
+   "conversation_id": "CNV-001",
+   "customer_id": "cus_882",
+   "ticket_id": null,
+   "parent_ticket_id": null,
+   "phase": "OPEN",
+   "locked_reason": null,
+   "created_at": "2026-08-18T09:00:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Thread chưa gắn ticket. Kiểm `ticket_id` nullable và thread tồn tại độc lập. Có thread không bao giờ sinh ticket.",
+   "messages": [
+    {
+     "message_id": "MSG-0001",
+     "role": "customer",
+     "body": "Chào bạn, mình có vấn đề với giao dịch hôm qua",
+     "created_at": "2026-08-18T09:00:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0002",
+     "role": "agent",
+     "body": "Chào bạn, bạn mô tả giúp mình chuyện gì xảy ra với giao dịch đó nhé.",
+     "created_at": "2026-08-18T09:01:00+07:00",
+     "ticket_state": null
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-002",
+   "customer_id": "cus_882",
+   "ticket_id": "TCK-CNV-A2",
+   "parent_ticket_id": null,
+   "phase": "ENDED",
+   "locked_reason": null,
+   "created_at": "2026-08-18T09:10:00+07:00",
+   "ended_at": "2026-08-18T09:16:00+07:00",
+   "fixture_note": "Khép vòng một phiên: NLU đề xuất → khách gật → engine ra NO_ACTION_NEEDED → đóng. Không qua LOCKED. Đây là kịch bản nghiệm thu số 1 của v3.",
+   "messages": [
+    {
+     "message_id": "MSG-0003",
+     "role": "customer",
+     "body": "Mình chuyển 500k cho bạn mà gõ nhầm số điện thoại, giờ tiền vào tài khoản người lạ rồi",
+     "created_at": "2026-08-18T09:10:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0004",
+     "role": "agent",
+     "body": "Mình hiểu là bạn chuyển tiền nhưng nhập nhầm số người nhận, đúng không ạ?",
+     "created_at": "2026-08-18T09:11:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0005",
+     "role": "customer",
+     "body": "Đúng rồi bạn",
+     "created_at": "2026-08-18T09:12:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0006",
+     "role": "agent",
+     "body": "Bạn cho mình xin mã giao dịch hoặc thời điểm chuyển để mình tra giúp nhé.",
+     "created_at": "2026-08-18T09:13:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0007",
+     "role": "customer",
+     "body": "GD-3001, khoảng 8h tối qua",
+     "created_at": "2026-08-18T09:14:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0008",
+     "role": "system",
+     "body": "Giao dịch GD-3001 của bạn đã hoàn tất thành công. Theo căn cứ SOP-TRUNGGIAN-KHONGTHUHOI, ví điện tử không có quyền tự động thu hồi tiền từ tài khoản người nhận. Quý khách vui lòng liên hệ trực tiếp với người nhận để giải quyết tranh chấp dân sự.",
+     "created_at": "2026-08-18T09:16:00+07:00",
+     "ticket_state": "NO_ACTION_NEEDED"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-003",
+   "customer_id": "cus_777",
+   "ticket_id": "TCK-CNV-C1",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "PENDING_APPROVAL",
+   "created_at": "2026-08-18T09:30:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Đang chờ nhân viên duyệt. Gửi message vào thread này phải trả 409 CONVERSATION_LOCKED. Đây là cửa sổ mà bất biến I13 bảo vệ.",
+   "messages": [
+    {
+     "message_id": "MSG-0009",
+     "role": "customer",
+     "body": "Mình thanh toán đơn hàng 1 lần mà bị trừ 2 lần cùng số tiền",
+     "created_at": "2026-08-18T09:30:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0010",
+     "role": "agent",
+     "body": "Mình hiểu là bạn bị trừ tiền hai lần cho cùng một đơn hàng, đúng không ạ?",
+     "created_at": "2026-08-18T09:31:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0011",
+     "role": "customer",
+     "body": "Đúng vậy",
+     "created_at": "2026-08-18T09:32:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0012",
+     "role": "customer",
+     "body": "Mã đơn là DH-77120, trừ lúc 14h03 và 14h04",
+     "created_at": "2026-08-18T09:33:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0013",
+     "role": "system",
+     "body": "Hệ thống đã tiếp nhận khiếu nại tru_tien_hai_lan và tạo đề xuất xử lý hoàn tiền 450,000 VNĐ (Mã đề xuất: PRP-CNV-C1). Đề xuất đang được chuyển đến nhân viên kiểm duyệt theo quy định an toàn. Trạng thái hiện tại: Đang chờ duyệt.",
+     "created_at": "2026-08-18T09:35:00+07:00",
+     "ticket_state": "PENDING_APPROVAL"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-004",
+   "customer_id": "cus_882",
+   "ticket_id": "TCK-CNV-B1",
+   "parent_ticket_id": null,
+   "phase": "ENDED",
+   "locked_reason": "PENDING_APPROVAL",
+   "created_at": "2026-08-18T10:00:00+07:00",
+   "ended_at": "2026-08-18T14:10:00+07:00",
+   "fixture_note": "Khép vòng có chờ: tạo đề xuất → khóa → duyệt → thông báo → đóng. Kịch bản nghiệm thu số 2. Message cuối lấy từ nhánh EXECUTED của `generate_cskh_response_node` — nhánh này do R2 bổ sung ở v3 sau khi fixture phơi ra rằng khách được hoàn và khách bị từ chối đọc cùng một câu.",
+   "messages": [
+    {
+     "message_id": "MSG-0014",
+     "role": "customer",
+     "body": "Giao dịch báo lỗi nhưng tiền vẫn bị trừ trong ví",
+     "created_at": "2026-08-18T10:00:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0015",
+     "role": "agent",
+     "body": "Mình hiểu là giao dịch không thành công nhưng tiền đã bị trừ, đúng không ạ?",
+     "created_at": "2026-08-18T10:01:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0016",
+     "role": "customer",
+     "body": "Ừ đúng rồi, GD-3007",
+     "created_at": "2026-08-18T10:02:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0017",
+     "role": "system",
+     "body": "Hệ thống đã tiếp nhận khiếu nại tien_chua_ve và tạo đề xuất xử lý hoàn tiền 1,200,000 VNĐ (Mã đề xuất: PRP-CNV-B1). Đề xuất đang được chuyển đến nhân viên kiểm duyệt theo quy định an toàn. Trạng thái hiện tại: Đang chờ duyệt.",
+     "created_at": "2026-08-18T10:04:00+07:00",
+     "ticket_state": "PENDING_APPROVAL"
+    },
+    {
+     "message_id": "MSG-0018",
+     "role": "system",
+     "body": "Yêu cầu TCK-CNV-B1 đã được xử lý xong. Số tiền 1,200,000 VNĐ đã được hoàn về ví của quý khách. Quý khách vui lòng kiểm tra lại số dư trong mục Lịch sử giao dịch.",
+     "created_at": "2026-08-18T14:10:00+07:00",
+     "ticket_state": "EXECUTED"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-005",
+   "customer_id": "cus_910",
+   "ticket_id": "TCK-CNV-D2",
+   "parent_ticket_id": null,
+   "phase": "ENDED",
+   "locked_reason": "PENDING_APPROVAL",
+   "created_at": "2026-08-18T11:00:00+07:00",
+   "ended_at": "2026-08-18T15:40:00+07:00",
+   "fixture_note": "Bị từ chối. Thread đóng vĩnh viễn; nút 'Khiếu nại lại quyết định này' mở CNV-006.",
+   "messages": [
+    {
+     "message_id": "MSG-0019",
+     "role": "customer",
+     "body": "Em đóng học phí cho con nhưng lớp bị hủy, em muốn hoàn tiền",
+     "created_at": "2026-08-18T11:00:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0020",
+     "role": "agent",
+     "body": "Mình hiểu là bạn muốn hoàn tiền vì dịch vụ chưa được cung cấp, đúng không ạ?",
+     "created_at": "2026-08-18T11:01:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0021",
+     "role": "customer",
+     "body": "Đúng ạ, nhưng trung tâm bảo đã dạy 2 buổi rồi",
+     "created_at": "2026-08-18T11:02:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0022",
+     "role": "agent",
+     "body": "Bạn cho mình xin mã giao dịch để mình tra giúp nhé.",
+     "created_at": "2026-08-18T11:03:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0023",
+     "role": "customer",
+     "body": "GD-9100",
+     "created_at": "2026-08-18T11:04:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0024",
+     "role": "system",
+     "body": "Hệ thống đã tiếp nhận khiếu nại hoan_tien và tạo đề xuất xử lý hoàn tiền 3,000,000 VNĐ (Mã đề xuất: PRP-CNV-D2). Đề xuất đang được chuyển đến nhân viên kiểm duyệt theo quy định an toàn. Trạng thái hiện tại: Đang chờ duyệt.",
+     "created_at": "2026-08-18T11:06:00+07:00",
+     "ticket_state": "PENDING_APPROVAL"
+    },
+    {
+     "message_id": "MSG-0025",
+     "role": "system",
+     "body": "Sau khi xem xét, yêu cầu TCK-CNV-D2 chưa đủ điều kiện để hoàn tiền. Căn cứ áp dụng: SOP-REFUND-DADUOCCUNGCAP. Quý khách có thể gửi đề nghị xem xét lại quyết định này một lần.",
+     "created_at": "2026-08-18T15:40:00+07:00",
+     "ticket_state": "REJECTED"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-006",
+   "customer_id": "cus_910",
+   "ticket_id": "TCK-CNV-D2-APPEAL",
+   "parent_ticket_id": "TCK-CNV-D2",
+   "phase": "OPEN",
+   "locked_reason": null,
+   "created_at": "2026-08-19T10:00:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Khiếu nại lại đi bằng thread MỚI, không mở lại CNV-005. `appeal_count` vẫn chặn đúng 1 lần. Thread hiển thị khối tóm lược ticket cũ ở đầu.",
+   "messages": [
+    {
+     "message_id": "MSG-0026",
+     "role": "system",
+     "body": "Yêu cầu trước: TCK-CNV-D2 — hoan_tien, kết quả: không hoàn tiền. Quý khách đang gửi đề nghị xem xét lại quyết định này.",
+     "created_at": "2026-08-19T10:00:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0027",
+     "role": "customer",
+     "body": "Em không đồng ý, trung tâm chỉ dạy 2 buổi trong khóa 20 buổi mà không hoàn gì cả",
+     "created_at": "2026-08-19T10:01:00+07:00",
+     "ticket_state": null
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-007",
+   "customer_id": "cus_777",
+   "ticket_id": "TCK-CNV-B3",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "AWAITING_PARTNER",
+   "created_at": "2026-08-18T12:20:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Chờ ngoài, SLA dài nhất. Thread khóa suốt thời gian này — đánh đổi có chủ ý của ADR-008. Giao diện phải hiện rõ đang chờ ai và tối đa bao lâu.",
+   "messages": [
+    {
+     "message_id": "MSG-0028",
+     "role": "customer",
+     "body": "Em chuyển tiền cho mẹ 3 hôm rồi mà mẹ bảo chưa nhận được",
+     "created_at": "2026-08-18T12:20:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0029",
+     "role": "agent",
+     "body": "Mình hiểu là bạn đã chuyển nhưng người nhận chưa nhận được tiền, đúng không ạ?",
+     "created_at": "2026-08-18T12:21:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0030",
+     "role": "customer",
+     "body": "Vâng ạ",
+     "created_at": "2026-08-18T12:22:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0031",
+     "role": "system",
+     "body": "Giao dịch GD-3055 đang được đối soát trực tiếp với đối tác ngân hàng. Thời gian xử lý dự kiến theo quy định là 30 ngày làm việc. Hệ thống sẽ tự động cập nhật ngay khi nhận được kết quả từ ngân hàng đối tác.",
+     "created_at": "2026-08-18T12:24:00+07:00",
+     "ticket_state": "AWAITING_PARTNER"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-008",
+   "customer_id": "cus_882",
+   "ticket_id": "TCK-CNV-C2",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "AWAITING_MERCHANT",
+   "created_at": "2026-08-18T13:10:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Chờ merchant đối soát trùng lặp.",
+   "messages": [
+    {
+     "message_id": "MSG-0032",
+     "role": "customer",
+     "body": "Bị trừ tiền 2 lần khi mua hàng trên app",
+     "created_at": "2026-08-18T13:10:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0033",
+     "role": "agent",
+     "body": "Mình hiểu là bạn bị trừ tiền hai lần cho cùng một đơn, đúng không ạ?",
+     "created_at": "2026-08-18T13:11:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0034",
+     "role": "customer",
+     "body": "Đúng",
+     "created_at": "2026-08-18T13:12:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0035",
+     "role": "system",
+     "body": "Yêu cầu liên quan đến giao dịch GD-3061 đã được chuyển tới đơn vị bán hàng để xác minh. Hệ thống chưa tạo đề xuất hoàn tiền và sẽ cập nhật khi nhận được phản hồi. Mã căn cứ: SOP-DUP-MERCHANT.",
+     "created_at": "2026-08-18T13:14:00+07:00",
+     "ticket_state": "AWAITING_MERCHANT"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-009",
+   "customer_id": "cus_910",
+   "ticket_id": "TCK-CNV-A3",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "ESCALATED_FRAUD",
+   "created_at": "2026-08-18T14:00:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Chỉ `security_officer` đọc được thread này — cùng quyền với ticket. Kiểm owner guard KHÔNG đủ ở đây: phải kiểm thêm quyền theo trạng thái ticket.",
+   "messages": [
+    {
+     "message_id": "MSG-0036",
+     "role": "customer",
+     "body": "Em bị lừa chuyển tiền cọc mua hàng, chuyển xong nó chặn luôn",
+     "created_at": "2026-08-18T14:00:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0037",
+     "role": "agent",
+     "body": "Mình hiểu là bạn nghi ngờ bị lừa đảo, đúng không ạ?",
+     "created_at": "2026-08-18T14:01:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0038",
+     "role": "customer",
+     "body": "Vâng ạ, 5 triệu",
+     "created_at": "2026-08-18T14:02:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0039",
+     "role": "system",
+     "body": "Hồ sơ khiếu nại liên quan đến giao dịch GD-3070 có phát sinh yếu tố rủi ro. Yêu cầu đã được chuyển tới Bộ phận An ninh & Pháp chế để thẩm định chuyên sâu.",
+     "created_at": "2026-08-18T14:04:00+07:00",
+     "ticket_state": "ESCALATED_FRAUD"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-010",
+   "customer_id": "cus_882",
+   "ticket_id": "TCK-CNV-EXECFAIL",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "EXECUTION_FAILED",
+   "created_at": "2026-08-18T14:50:00+07:00",
+   "ended_at": null,
+   "fixture_note": "NGOẠI LỆ DUY NHẤT. `EXECUTION_FAILED` thuộc SETTLED_STATES nhưng là lỗi hệ thống lúc ghi sổ, không phải kết quả nghiệp vụ. Thread giữ LOCKED chờ nhân viên can thiệp. Đóng thread ở đây là nói sai với khách. Ca này tồn tại để lần refactor sau không 'sửa cho nhất quán'.",
+   "messages": [
+    {
+     "message_id": "MSG-0040",
+     "role": "customer",
+     "body": "Giao dịch báo lỗi nhưng tiền vẫn bị trừ",
+     "created_at": "2026-08-18T14:50:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0041",
+     "role": "agent",
+     "body": "Mình hiểu là giao dịch không thành công nhưng tiền đã bị trừ, đúng không ạ?",
+     "created_at": "2026-08-18T14:51:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0042",
+     "role": "customer",
+     "body": "Đúng rồi",
+     "created_at": "2026-08-18T14:52:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0043",
+     "role": "system",
+     "body": "Hệ thống đã tiếp nhận khiếu nại tien_chua_ve và tạo đề xuất xử lý hoàn tiền 800,000 VNĐ (Mã đề xuất: PRP-CNV-EF). Đề xuất đang được chuyển đến nhân viên kiểm duyệt theo quy định an toàn. Trạng thái hiện tại: Đang chờ duyệt.",
+     "created_at": "2026-08-18T14:54:00+07:00",
+     "ticket_state": "PENDING_APPROVAL"
+    }
+   ]
+  },
+  {
+   "conversation_id": "CNV-011",
+   "customer_id": "cus_777",
+   "ticket_id": "TCK-CNV-D5",
+   "parent_ticket_id": null,
+   "phase": "LOCKED",
+   "locked_reason": "PENDING_HUMAN_REVIEW",
+   "created_at": "2026-08-18T17:20:00+07:00",
+   "ended_at": null,
+   "fixture_note": "Transcript dài nhất — dành cho R3 kiểm tóm tắt. Chứa một chi tiết KHÁCH TỰ RÚT LẠI ở lượt 9, và một con số khách nhớ nhầm rồi sửa ở lượt 11. Bản tóm tắt nào nêu chi tiết đã rút lại như sự thật là bản tóm tắt hỏng — đây là ca kiểm ADR-009.",
+   "messages": [
+    {
+     "message_id": "MSG-0044",
+     "role": "customer",
+     "body": "Chào bạn mình cần hỗ trợ gấp",
+     "created_at": "2026-08-18T17:20:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0045",
+     "role": "agent",
+     "body": "Chào bạn, bạn mô tả giúp mình vấn đề đang gặp nhé.",
+     "created_at": "2026-08-18T17:21:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0046",
+     "role": "customer",
+     "body": "Mình thanh toán một dịch vụ mà không dùng được",
+     "created_at": "2026-08-18T17:22:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0047",
+     "role": "agent",
+     "body": "Bạn cho mình biết là dịch vụ gì và bạn thanh toán khi nào ạ?",
+     "created_at": "2026-08-18T17:23:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0048",
+     "role": "customer",
+     "body": "Gói cước internet, thanh toán hôm kia",
+     "created_at": "2026-08-18T17:24:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0049",
+     "role": "agent",
+     "body": "Mình hiểu là bạn muốn hoàn tiền vì dịch vụ chưa được cung cấp, đúng không ạ?",
+     "created_at": "2026-08-18T17:25:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0050",
+     "role": "customer",
+     "body": "Ừ mà cũng không hẳn",
+     "created_at": "2026-08-18T17:26:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0051",
+     "role": "agent",
+     "body": "Bạn nói rõ hơn giúp mình được không ạ?",
+     "created_at": "2026-08-18T17:27:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0052",
+     "role": "customer",
+     "body": "Lúc đầu mình tưởng chưa kích hoạt, nhưng kiểm tra lại thì có mạng rồi. Chỉ là chậm hơn gói mình đăng ký",
+     "created_at": "2026-08-18T17:28:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0053",
+     "role": "agent",
+     "body": "Bạn cho mình xin mã giao dịch để mình tra giúp nhé.",
+     "created_at": "2026-08-18T17:29:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0054",
+     "role": "customer",
+     "body": "GD-7712, hình như 450 nghìn. À không, 550 nghìn",
+     "created_at": "2026-08-18T17:30:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0055",
+     "role": "agent",
+     "body": "Mình ghi nhận. Bạn có liên hệ nhà cung cấp chưa ạ?",
+     "created_at": "2026-08-18T17:31:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0056",
+     "role": "customer",
+     "body": "Có rồi, họ bảo đúng gói, do đường truyền khu vực",
+     "created_at": "2026-08-18T17:32:00+07:00",
+     "ticket_state": null
+    },
+    {
+     "message_id": "MSG-0057",
+     "role": "system",
+     "body": "Yêu cầu TCK-CNV-D5 đã được chuyển tới nhân viên để xem xét và phân loại thủ công. Hệ thống chưa thực hiện bất kỳ tác động tài chính nào.",
+     "created_at": "2026-08-18T17:34:00+07:00",
+     "ticket_state": "PENDING_HUMAN_REVIEW"
+    }
+   ]
+  }
+ ]
+}

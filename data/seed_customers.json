@@ -1,0 +1,5 @@
+[
+  {"customer_id":"cus_882","phone_number":"0901234567","full_name":"Hoàng Quốc An","kyc_status":"verified"},
+  {"customer_id":"cus_777","phone_number":"0907654321","full_name":"Trần Gia Hân","kyc_status":"verified"},
+  {"customer_id":"cus_910","phone_number":"0909999999","full_name":"Lê Quốc Bình","kyc_status":"unverified"}
+]

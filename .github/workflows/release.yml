@@ -1,0 +1,272 @@
+name: Release images
+
+# A.12 tự động publish và deploy khi push tag SemVer. workflow_dispatch vẫn
+# được giữ để có thể chủ động build lại một release mà không tự deploy.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag phiên bản cần phát hành, ví dụ v1.0.0"
+        required: true
+        default: "v1.0.0"
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-images-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  BACKEND_IMAGE: ghcr.io/ai20k-build-phase-cohort-3/p-240/backend
+  FRONTEND_IMAGE: ghcr.io/ai20k-build-phase-cohort-3/p-240/frontend
+  NEXT_PUBLIC_API_URL: https://p240-api.duckdns.org
+  NEXT_PUBLIC_DEMO_HINTS: "false"
+
+jobs:
+  verify:
+    name: Verify release candidate
+    runs-on: [self-hosted, linux, x64, cohort3]
+    # Ephemeral organization runners từng mất hơn 20 phút riêng cho việc
+    # restore/save action caches. Chừa đủ thời gian cho cleanup nhưng không
+    # cache pip/npm ở release vì dependencies vẫn được cài sạch bên dưới.
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      number: ${{ steps.version.outputs.number }}
+      revision: ${{ steps.version.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and check out version
+        id: version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag phải có dạng vMAJOR.MINOR.PATCH, nhận: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}" >/dev/null
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor \
+            "refs/tags/$RELEASE_TAG^{commit}" refs/remotes/origin/main; then
+            echo "Tag $RELEASE_TAG không trỏ tới commit thuộc main." >&2
+            exit 1
+          fi
+          git checkout --detach "refs/tags/$RELEASE_TAG"
+          revision=$(git rev-parse HEAD)
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "number=${RELEASE_TAG#v}"
+            echo "revision=$revision"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Run backend quality gates
+        run: |
+          ruff check src/ tests/
+          ruff format --check src/ tests/
+          mypy src/
+          pytest tests/ -q
+        env:
+          TESTING: "true"
+          APP_ENV: test
+          OPENAI_API_KEY: test-key
+          DATABASE_URL: sqlite:///./data/release.db
+          ENABLE_DEMO_FIXTURES: "true"
+
+      - name: End-to-end smoke
+        run: |
+          set -euo pipefail
+          uvicorn src.main:app --host 127.0.0.1 --port 8000 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "Backend không sẵn sàng cho release smoke test." >&2
+            exit 1
+          fi
+          python scripts/e2e_smoke.py
+        env:
+          APP_ENV: development
+          DATABASE_URL: sqlite:///./data/release-e2e.db
+          DATABASE_SEED_ON_STARTUP: "true"
+          API_BASE_URL: http://127.0.0.1:8000
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend quality gates
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run test
+          npm run build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ env.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_DEMO_HINTS: ${{ env.NEXT_PUBLIC_DEMO_HINTS }}
+
+  publish:
+    name: Publish backend and frontend images
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 45
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+          fetch-depth: 0
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ needs.verify.outputs.number }}
+            ${{ env.BACKEND_IMAGE }}:sha-${{ needs.verify.outputs.revision }}
+            ${{ env.BACKEND_IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.verify.outputs.revision }}
+            org.opencontainers.image.version=${{ needs.verify.outputs.number }}
+          cache-from: type=gha,scope=release-backend
+          cache-to: type=gha,mode=max,scope=release-backend
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_DEMO_HINTS=${{ env.NEXT_PUBLIC_DEMO_HINTS }}
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ needs.verify.outputs.number }}
+            ${{ env.FRONTEND_IMAGE }}:sha-${{ needs.verify.outputs.revision }}
+            ${{ env.FRONTEND_IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.verify.outputs.revision }}
+            org.opencontainers.image.version=${{ needs.verify.outputs.number }}
+          cache-from: type=gha,scope=release-frontend
+          cache-to: type=gha,mode=max,scope=release-frontend
+
+      # Hai package version 1 là private. Pull qua Docker credential vừa login
+      # xác nhận GITHUB_TOKEN đọc được chúng; buildx imagetools inspect có thể
+      # rơi về anonymous token và trả 401 dù bước push đã thành công.
+      - name: Verify authenticated pulls from GHCR
+        run: |
+          set -euo pipefail
+          docker pull "$BACKEND_IMAGE:${{ needs.verify.outputs.number }}"
+          docker pull "$FRONTEND_IMAGE:${{ needs.verify.outputs.number }}"
+          docker image inspect "$BACKEND_IMAGE:${{ needs.verify.outputs.number }}" >/dev/null
+          docker image inspect "$FRONTEND_IMAGE:${{ needs.verify.outputs.number }}" >/dev/null
+
+      - name: Collect changes since previous version
+        id: notes
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch --force --tags
+          previous=$(git describe --tags --abbrev=0 "$RELEASE_TAG^" 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            range="$previous..$RELEASE_TAG"
+          else
+            range="$RELEASE_TAG"
+          fi
+          {
+            echo "body<<RELEASE_NOTES"
+            echo "## Thay đổi"
+            echo
+            git log --no-merges --pretty='- %s (%h)' "$range"
+            echo
+            echo "## Images"
+            echo
+            echo '```bash'
+            echo "docker pull $BACKEND_IMAGE:${{ needs.verify.outputs.number }}"
+            echo "docker pull $FRONTEND_IMAGE:${{ needs.verify.outputs.number }}"
+            echo '```'
+            echo
+            echo "Frontend API: $NEXT_PUBLIC_API_URL (demo hints: $NEXT_PUBLIC_DEMO_HINTS)."
+            echo
+            echo "Hướng dẫn triển khai đầy đủ: [docs/03-ky-thuat/04-trien-khai-va-ci.md](docs/03-ky-thuat/04-trien-khai-va-ci.md)"
+            echo "RELEASE_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.verify.outputs.tag }}
+          name: ${{ needs.verify.outputs.tag }}
+          body: ${{ steps.notes.outputs.body }}
+          generate_release_notes: false
+
+      - name: Release summary
+        run: |
+          {
+            echo "### Release images"
+            echo
+            echo "- Version: \`${{ needs.verify.outputs.number }}\`"
+            echo "- Commit: \`${{ needs.verify.outputs.revision }}\`"
+            echo "- Backend: \`$BACKEND_IMAGE:${{ needs.verify.outputs.number }}\`"
+            echo "- Frontend: \`$FRONTEND_IMAGE:${{ needs.verify.outputs.number }}\`"
+            echo "- Frontend API: \`$NEXT_PUBLIC_API_URL\`"
+            echo "- Demo hints: \`$NEXT_PUBLIC_DEMO_HINTS\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: Deploy released version to production
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, publish]
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy-vps.yml
+    with:
+      version: ${{ needs.verify.outputs.number }}
+      release_tag: ${{ needs.verify.outputs.tag }}
+    secrets:
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}

@@ -1,0 +1,290 @@
+# Registry điều khoản chính sách — nguồn quyết định duy nhất của engine.
+#
+# Ba trường `source_doc` / `page` / `anchor_text` nối mỗi điều khoản tới đoạn văn
+# bản gốc trong `data/policy_docs/`. `excerpt` KHÔNG lưu ở đây: đọc từ tệp nguồn
+# lúc truy vấn, dùng `anchor_text` làm mốc. Bảng ánh xạ sinh bằng `make docs-policy`.
+#
+# ── Đổi căn cứ pháp lý, 23/08/2026 ────────────────────────────────────────────
+# Bốn điều khoản `phap_ly` trước đây trỏ vào văn bản đã hết hiệu lực:
+#
+#   TT 23/2014/TT-NHNN Điều 15a  → hết hiệu lực 01/07/2024 (TT 17/2024 thay thế).
+#       Nội dung tra soát/khiếu nại nay nằm ở TT 15/2024/TT-NHNN Điều 6, và điều
+#       này áp cho CẢ tổ chức cung ứng dịch vụ trung gian thanh toán — tức đúng
+#       loại hình ví điện tử, khác TT 23/2014 vốn chỉ dành cho tài khoản ngân hàng.
+#       Ba mốc 60 ngày / 30 ngày làm việc / 05 ngày làm việc GIỮ NGUYÊN, nên câu
+#       chữ nói với khách không đổi.
+#
+#   NĐ 13/2023/NĐ-CP  → hết hiệu lực 01/01/2026, thay bằng Luật 91/2025/QH15.
+#       Registry cũ ghi `effective_from: 2026-01-01` cho điều khoản này — đúng
+#       ngày văn bản đó chấm dứt hiệu lực.
+#
+# `clause_code` GIỮ NGUYÊN dù tên không còn khớp số hiệu văn bản. Nó là mã tham
+# chiếu bất biến (xem glossary), và `TT23-15A-SLA30` xuất hiện trong 16 tệp gồm
+# `tests/golden/v1_engine_matrix.json` và corpus replay — đổi tên là phá bằng
+# chứng tương đương hành vi của v2. Tên mã là nợ kỹ thuật đã biết, không phải lỗi.
+#
+# KHÔNG tạo bản lịch sử cho căn cứ cũ: `effective_from` của chúng (thời điểm
+# TT 02/2019 bổ sung Điều 15a) chưa đối chiếu được từ văn bản gốc, và hệ thống
+# không có giao dịch nào trước 01/07/2024. Đặt một ngày phỏng đoán vào hồ sơ
+# tuân thủ tệ hơn là không có dòng đó.
+
+- policy_id: "POL-0001"
+  clause_code: "TT23-15A-SLA30"
+  source_type: "phap_ly"
+  source_ref: "Thông tư 15/2024/TT-NHNN Điều 6 khoản 3 điểm c (bản hợp nhất 26/VBHN-NHNN)"
+  applies_to: {state: "AWAITING_PARTNER"}
+  effective_from: "2024-07-01"
+  effective_to: null
+  outcome: "cho_doi_soat"
+  citation_customer: "Thời gian xử lý tra soát tối đa 30 ngày làm việc theo quy định của Ngân hàng Nhà nước."
+  citation_internal: "Áp dụng SLA tra soát tối đa 30 ngày làm việc."
+  source_doc: "phap_ly/vbhn-26-nhnn-thanh-toan-khong-dung-tien-mat.md"
+  page: null
+  anchor_text: "Điều 6. Quy trình xử lý sai sót và điều chỉnh sai sót, tra soát, khiếu nại trong giao dịch thanh toán, dịch vụ trung gian thanh toán"
+- policy_id: "POL-0002"
+  clause_code: "TT23-15A-BOIHOAN5"
+  source_type: "phap_ly"
+  source_ref: "Thông tư 15/2024/TT-NHNN Điều 6 khoản 4 điểm a (bản hợp nhất 26/VBHN-NHNN)"
+  applies_to: {result: "customer_not_at_fault"}
+  effective_from: "2024-07-01"
+  effective_to: null
+  outcome: "duoc_hoan"
+  citation_customer: "Sau khi có kết quả tra soát, khoản bồi hoàn được xử lý trong tối đa 5 ngày làm việc."
+  citation_internal: "Bồi hoàn trong 5 ngày làm việc nếu tổn thất không do lỗi khách."
+  source_doc: "phap_ly/vbhn-26-nhnn-thanh-toan-khong-dung-tien-mat.md"
+  page: null
+  anchor_text: "Điều 6. Quy trình xử lý sai sót và điều chỉnh sai sót, tra soát, khiếu nại trong giao dịch thanh toán, dịch vụ trung gian thanh toán"
+- policy_id: "POL-0003"
+  clause_code: "TT23-15A-THOIHIEU60"
+  source_type: "phap_ly"
+  source_ref: "Thông tư 15/2024/TT-NHNN Điều 6 khoản 2 (bản hợp nhất 26/VBHN-NHNN)"
+  applies_to: {endpoint: "POST /complaints"}
+  effective_from: "2024-07-01"
+  effective_to: null
+  outcome: "chuyen_nhan_vien"
+  citation_customer: "Quý khách có tối thiểu 60 ngày kể từ ngày giao dịch để gửi yêu cầu tra soát."
+  citation_internal: "Kiểm tra thời hiệu trước khi tạo ticket."
+  source_doc: "phap_ly/vbhn-26-nhnn-thanh-toan-khong-dung-tien-mat.md"
+  page: null
+  anchor_text: "Điều 6. Quy trình xử lý sai sót và điều chỉnh sai sót, tra soát, khiếu nại trong giao dịch thanh toán, dịch vụ trung gian thanh toán"
+- policy_id: "POL-0004"
+  clause_code: "ND13-PDPA-KHONGTIETLO"
+  source_type: "phap_ly"
+  source_ref: "Luật Bảo vệ dữ liệu cá nhân 2025 (Luật số 91/2025/QH15) Điều 7 khoản 7"
+  applies_to: {scope: "all_transaction_reads"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Chúng tôi không cung cấp thông tin giao dịch của người khác."
+  citation_internal: "Bắt buộc owner guard và giới hạn mục đích xử lý dữ liệu."
+  source_doc: "phap_ly/luat-91-2025-qh15-bvdlcn.md"
+  page: null
+  anchor_text: "Điều 7. Hành vi bị nghiêm cấm"
+- policy_id: "POL-0005"
+  clause_code: "SOP-TRUNGGIAN-KHONGTHUHOI"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP chuyển nhầm"
+  applies_to: {category: "chuyen_nham", tx_status: "SUCCESS", fraud_flag: "none"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Giao dịch đã chuyển thành công đến đúng thông tin quý khách nhập. Ví điện tử không có quyền tự động thu hồi tiền từ tài khoản người nhận."
+  citation_internal: "Giao dịch hợp lệ; hướng dẫn khách liên hệ người nhận."
+  source_doc: "sop_noi_bo/sop-chuyen-nham.md"
+  page: null
+  anchor_text: "## Điều 3. Giao dịch hợp lệ, ví không tự thu hồi"
+- policy_id: "POL-0006"
+  clause_code: "SOP-INV-NOTFOUND"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP điều tra giao dịch"
+  applies_to: {tx_status: "not_found"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Chúng tôi không tìm thấy giao dịch thành công khớp với thông tin quý khách cung cấp."
+  citation_internal: "Không có giao dịch thành công tương ứng."
+  source_doc: "sop_noi_bo/sop-dieu-tra-giao-dich.md"
+  page: null
+  anchor_text: "## Điều 3. Không tìm thấy giao dịch tương ứng"
+- policy_id: "POL-0007"
+  clause_code: "SOP-INV-RECONCILE"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP đối soát giao dịch"
+  applies_to: {partner_status: "on_time"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Giao dịch đã thành công phía chúng tôi. Quý khách vui lòng kiểm tra lại tài khoản nhận."
+  citation_internal: "Giao dịch đã settle đúng hạn."
+  source_doc: "sop_noi_bo/sop-dieu-tra-giao-dich.md"
+  page: null
+  anchor_text: "## Điều 4. Giao dịch đã hoàn tất, đề nghị khách kiểm tra tài khoản nhận"
+- policy_id: "POL-0008"
+  clause_code: "SOP-INV-NOIMPACT"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP giao dịch thất bại"
+  applies_to: {tx_status: "FAILED", money_deducted: false}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Giao dịch không thành công và số tiền chưa bị trừ khỏi ví của quý khách."
+  citation_internal: "Không có tác động số dư."
+  source_doc: "sop_noi_bo/sop-dieu-tra-giao-dich.md"
+  page: null
+  anchor_text: "## Điều 5. Giao dịch thất bại, không có tác động số dư"
+- policy_id: "POL-0009"
+  clause_code: "SOP-ROLLBACK-TREO"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP rollback giao dịch"
+  applies_to: {tx_status: "FAILED", money_deducted: true}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "duoc_hoan"
+  citation_customer: "Giao dịch gặp lỗi kỹ thuật nhưng tiền đã bị trừ. Khoản tiền sẽ được hoàn lại sau khi bộ phận kiểm soát phê duyệt."
+  citation_internal: "Đủ điều kiện rollback sau HITL."
+  source_doc: "sop_noi_bo/sop-doi-soat-doi-tac.md"
+  page: null
+  anchor_text: "## Điều 3. Giao dịch lỗi kỹ thuật, tiền đã bị trừ"
+- policy_id: "POL-0010"
+  clause_code: "SOP-PARTNER-FAILED"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP lỗi đối tác"
+  applies_to: {partner_status: "failed_at_partner"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "duoc_hoan"
+  citation_customer: "Ngân hàng đối tác xác nhận giao dịch không hoàn tất. Khoản tiền sẽ được hoàn lại sau khi bộ phận kiểm soát phê duyệt."
+  citation_internal: "Đối tác xác nhận thất bại; đề xuất hoàn tiền."
+  source_doc: "sop_noi_bo/sop-doi-soat-doi-tac.md"
+  page: null
+  anchor_text: "## Điều 4. Đối tác xác nhận giao dịch thất bại"
+- policy_id: "POL-0011"
+  clause_code: "SOP-DUP-INTERNAL"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP xử lý trùng lặp giao dịch nội bộ"
+  applies_to: {category: "tru_tien_hai_lan", duplicate_source: "internal"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "duoc_hoan"
+  citation_customer: "Chúng tôi xác nhận có 2 giao dịch trùng cùng mã tham chiếu và số tiền. Giao dịch thừa sẽ được hoàn lại sau khi bộ phận kiểm soát phê duyệt."
+  citation_internal: "Trùng lặp kỹ thuật phía ví; đủ điều kiện hoàn giao dịch thừa sau HITL."
+  source_doc: "sop_noi_bo/sop-trung-lap.md"
+  page: null
+  anchor_text: "## Điều 3. Trùng lặp phát sinh phía ví"
+- policy_id: "POL-0012"
+  clause_code: "SOP-DUP-MERCHANT"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP trùng lặp phía merchant"
+  applies_to: {category: "tru_tien_hai_lan", duplicate_source: "merchant_third_party"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "route_merchant"
+  citation_customer: "Chúng tôi đang đối chiếu với đơn vị bán hàng để xác minh giao dịch trùng."
+  citation_internal: "Chuyển merchant đối soát."
+  source_doc: "sop_noi_bo/sop-trung-lap.md"
+  page: null
+  anchor_text: "## Điều 4. Trùng lặp phát sinh phía đơn vị bán hàng"
+- policy_id: "POL-0013"
+  clause_code: "SOP-DUP-NONE"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP xác minh trùng lặp"
+  applies_to: {duplicate_confirmed: false}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_hanh_dong"
+  citation_customer: "Hai giao dịch có mã đơn hàng khác nhau nên không thuộc trường hợp bị trừ tiền hai lần."
+  citation_internal: "Không đủ năm điều kiện xác nhận trùng lặp."
+  source_doc: "sop_noi_bo/sop-trung-lap.md"
+  page: null
+  anchor_text: "## Điều 5. Không đủ căn cứ xác nhận trùng lặp"
+- policy_id: "POL-0014"
+  clause_code: "SOP-FRAUD-REVIEW"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP rà soát gian lận"
+  applies_to: {fraud_flag: "suspected"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "chuyen_nhan_vien"
+  citation_customer: "Hồ sơ đang được thẩm định chuyên sâu."
+  citation_internal: "Chuyển đội an ninh rà soát dấu hiệu gian lận."
+  source_doc: "sop_noi_bo/sop-gian-lan.md"
+  page: null
+  anchor_text: "## Điều 3. Có dấu hiệu nghi vấn, chưa xác nhận"
+- policy_id: "POL-0015"
+  clause_code: "SOP-FRAUD-CONFIRMED"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP gian lận xác nhận"
+  applies_to: {fraud_flag: "confirmed"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "chuyen_nhan_vien"
+  citation_customer: "Hồ sơ đã được chuyển tới Bộ phận An ninh và Pháp chế."
+  citation_internal: "Gian lận đã xác nhận; chuyển an ninh/pháp chế."
+  source_doc: "sop_noi_bo/sop-gian-lan.md"
+  page: null
+  anchor_text: "## Điều 4. Gian lận đã được xác nhận"
+- policy_id: "POL-0016"
+  clause_code: "SOP-REFUND-NAPDT"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP hoàn tiền dịch vụ tức thời"
+  applies_to: {category: "hoan_tien", merchant_type: "nap_dien_thoai"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_duoc_hoan"
+  citation_customer: "Dịch vụ nạp tiền điện thoại được ghi có ngay phía nhà mạng nên không hỗ trợ hoàn tiền."
+  citation_internal: "Dịch vụ tức thời không thuộc diện hoàn."
+  source_doc: "sop_noi_bo/sop-hoan-tien-dich-vu.md"
+  page: null
+  anchor_text: "## Điều 5. Dịch vụ ghi có tức thời"
+- policy_id: "POL-0017"
+  clause_code: "SOP-REFUND-DICHVU"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP hoàn tiền dịch vụ chưa cung cấp"
+  applies_to: {category: "hoan_tien", service_delivered: false}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "duoc_hoan"
+  citation_customer: "Dịch vụ chưa được cung cấp nên yêu cầu hoàn tiền đủ điều kiện xem xét và đang chờ bộ phận kiểm soát phê duyệt."
+  citation_internal: "Dịch vụ chưa cung cấp; tạo proposal bắt buộc HITL."
+  source_doc: "sop_noi_bo/sop-hoan-tien-dich-vu.md"
+  page: null
+  anchor_text: "## Điều 3. Dịch vụ chưa được cung cấp"
+- policy_id: "POL-0018"
+  clause_code: "SOP-REFUND-DADUOCCUNGCAP"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP dịch vụ đã cung cấp"
+  applies_to: {category: "hoan_tien", service_delivered: true}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "khong_duoc_hoan"
+  citation_customer: "Dịch vụ đã được cung cấp nên không thuộc diện hoàn tiền theo chính sách."
+  citation_internal: "Dịch vụ đã hoàn tất; không tạo proposal."
+  source_doc: "sop_noi_bo/sop-hoan-tien-dich-vu.md"
+  page: null
+  anchor_text: "## Điều 4. Dịch vụ đã được cung cấp"
+- policy_id: "POL-0019"
+  clause_code: "SOP-REFUND-3RDPARTY"
+  source_type: "chinh_sach_merchant"
+  source_ref: "Chính sách ứng dụng bên thứ ba"
+  applies_to: {category: "hoan_tien", merchant_type: "ung_dung_ben_thu_ba"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "route_merchant"
+  citation_customer: "Yêu cầu hoàn tiền cho ứng dụng bên thứ ba do đơn vị phát hành xử lý. Chúng tôi sẽ cập nhật khi có phản hồi."
+  citation_internal: "Chuyển đơn vị phát hành xử lý."
+  source_doc: "chinh_sach_merchant/csm-ung-dung-ben-thu-ba.md"
+  page: null
+  anchor_text: "## Điều 3. Chuyển đơn vị phát hành xử lý"
+- policy_id: "POL-0020"
+  clause_code: "SOP-HUMAN-REVIEW"
+  source_type: "sop_noi_bo"
+  source_ref: "SOP xem xét thủ công"
+  applies_to: {reason_code: "khac"}
+  effective_from: "2026-01-01"
+  effective_to: null
+  outcome: "chuyen_nhan_vien"
+  citation_customer: "Yêu cầu của quý khách đang chờ chuyên viên xem xét."
+  citation_internal: "Không áp ma trận tự động; chuyển hàng chờ xem xét thủ công."
+  source_doc: "sop_noi_bo/sop-xem-xet-thu-cong.md"
+  page: null
+  anchor_text: "## Điều 3. Chuyển xem xét thủ công"

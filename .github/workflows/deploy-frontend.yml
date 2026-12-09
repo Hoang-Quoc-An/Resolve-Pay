@@ -1,0 +1,92 @@
+name: Legacy · Deploy frontend to Cloudflare
+
+# Production version 1 chạy trên VPS. Workflow Cloudflare cũ chỉ chạy tay và
+# không còn được kích hoạt bởi commit trên main.
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Địa chỉ backend công khai mà frontend sẽ gọi"
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Cloudflare Workers
+    runs-on: [self-hosted, linux, x64, cohort3]
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Fail fast when deploy secrets are missing
+        run: |
+          missing=""
+          [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "${{ vars.PUBLIC_API_URL }}${{ inputs.api_url }}" ] || missing="$missing PUBLIC_API_URL"
+          if [ -n "$missing" ]; then
+            echo "Thiếu cấu hình deploy:$missing" >&2
+            echo "Xem docs/03-ky-thuat/04-trien-khai-va-ci.md phần 'Bí mật cần đặt' để bổ sung." >&2
+            exit 1
+          fi
+
+      - run: npm ci
+
+      # NEXT_PUBLIC_* được nhúng lúc build, nên địa chỉ backend phải có mặt ở
+      # bước này chứ không phải lúc chạy.
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ inputs.api_url || vars.PUBLIC_API_URL }}
+          NEXT_PUBLIC_DEMO_HINTS: ${{ vars.PUBLIC_DEMO_HINTS || 'false' }}
+
+      - name: Deploy to Cloudflare Workers
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          command: deploy
+
+      - name: Smoke check deployed site
+        run: |
+          url="${{ steps.deploy.outputs.deployment-url }}"
+          [ -n "$url" ] || { echo "Không nhận được URL deploy" >&2; exit 1; }
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            [ "$code" = "200" ] && { echo "Frontend trả 200 tại $url"; exit 0; }
+            sleep 5
+          done
+          echo "Frontend không trả 200 sau khi deploy (mã cuối: $code)" >&2
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Deploy frontend"
+            echo ""
+            echo "- URL: ${{ steps.deploy.outputs.deployment-url }}"
+            echo "- Backend: \`${{ inputs.api_url || vars.PUBLIC_API_URL }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,45 @@
+# Blueprint Render cho backend. Tạo service bằng cách trỏ Render vào repository
+# này; các giá trị `sync: false` phải được nhập thủ công trong dashboard vì đó là
+# secret và không được commit.
+services:
+  - type: web
+    name: resolvepay-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      # Kết nối Supabase (Project Settings → Database → Connection string).
+      # URL-encode mật khẩu nếu có ký tự đặc biệt.
+      - key: DATABASE_URL
+        sync: false
+
+      # Seed chỉ chạy một lần có kiểm soát từ Render Shell, không chạy mỗi lần khởi động.
+      - key: DATABASE_SEED_ON_STARTUP
+        value: "false"
+      - key: ENABLE_DEMO_FIXTURES
+        value: "false"
+      - key: ENABLE_DEBUG_INVESTIGATE
+        value: "false"
+
+      # Khóa ký session. Bắt buộc đổi khác mặc định, nếu không ứng dụng từ chối khởi động.
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: STAFF_PORTAL_PASSCODE
+        sync: false
+
+      # Origin của frontend đã deploy, phân tách bằng dấu phẩy.
+      - key: CORS_ORIGINS
+        sync: false
+
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: gpt-4o-mini
+      - key: LOG_LEVEL
+        value: INFO

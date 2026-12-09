@@ -1,0 +1,52 @@
+# Tham số vận hành đọc được từ registry — bảng hạn mức, SLA và các ngưỡng.
+#
+# Nguồn nghiệp vụ: docs/02-nghiep-vu/01-tiep-nhan-va-xu-ly-khieu-nai.md
+#
+# Biên trên mỗi cấp dùng `<=`, cấp kế tiếp dùng `>`, nên đúng 5.000.000đ thuộc
+# L3. `max_amount` của L4 để trống vì L4 là cấp cuối, không có trần.
+#
+# Thứ tự áp 4 quy tắc ghi đè KHÔNG nằm ở đây: nó là logic, không phải tham số.
+
+params:
+  tier_limits:
+    L1:
+      max_amount: 200000
+      requires_risk_score: [low]      # L1 chỉ dành cho risk_score = low
+      note_required: false
+      dual_approval: false
+    L2:
+      max_amount: 500000
+      requires_risk_score: [low, medium]
+      note_required: false
+      dual_approval: false
+    L3:
+      max_amount: 5000000
+      requires_risk_score: [low, medium, high]
+      note_required: true             # L3 bắt buộc ghi chú lý do
+      dual_approval: false
+    L4:
+      max_amount: null                # cấp cuối, không có trần
+      requires_risk_score: [low, medium, high]
+      note_required: true
+      dual_approval: true             # 2 người staff_l4 độc lập
+
+  # SLA duyệt từng cấp, tính bằng giờ làm việc.
+  approval_sla_business_hours:
+    L1: 2
+    L2: 4
+    L3: 8                             # 1 ngày làm việc
+    L4: 16                            # 2 ngày làm việc
+
+  # Cửa sổ đối chiếu trùng lặp: ±10 phút. Đúng 600 giây vẫn tính là trùng.
+  duplicate_window_seconds: 600
+
+  # velocity_count >= 3 trong 30 ngày thì nâng một cấp.
+  velocity_threshold: 3
+  velocity_lookback_days: 30
+
+  # Hạn đối soát đối tác, tính theo ngày làm việc (nhánh B3).
+  partner_reconcile_sla_business_days: 30
+
+  # Khoản hold tự hết hạn sau 30 phút — đây là thứ phân biệt hold chưa release
+  # với một giao dịch trùng thật.
+  hold_expiry_minutes: 30

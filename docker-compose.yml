@@ -1,0 +1,72 @@
+# Toàn bộ sản phẩm chạy bằng một lệnh: `docker compose up --build -d`
+# Sau đó mở http://localhost:3000 (khách hàng) hoặc /nhan-vien (cổng kiểm soát).
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ai20k
+      POSTGRES_USER: ai20k
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ai20k-local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai20k -d ai20k"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg2://ai20k:ai20k-local@database:5432/ai20k}
+      DATABASE_SEED_ON_STARTUP: "true"
+      APP_ENV: ${APP_ENV:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      STAFF_PORTAL_PASSCODE: ${STAFF_PORTAL_PASSCODE:-resolvepay-demo}
+      # Hai cờ demo của v2. Mặc định bật cho bản chạy local vì không có chúng
+      # thì màn Chạy thử (S10) trả 404 và panel bơm lỗi không hiện — mất hai
+      # chặng chính của kịch bản demo. Đặt "false" khi chạy thật.
+      ENABLE_DEBUG_INVESTIGATE: ${ENABLE_DEBUG_INVESTIGATE:-true}
+      ENABLE_FAULT_INJECTION: ${ENABLE_FAULT_INJECTION:-true}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Trình duyệt gọi backend từ máy host, nên đây là địa chỉ công khai chứ
+        # không phải tên service trong mạng nội bộ của compose.
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_DEMO_HINTS: ${PUBLIC_DEMO_HINTS:-true}
+        # NEXT_PUBLIC_* nhúng vào bundle lúc build. Bật ở backend mà quên ở
+        # đây thì API mở nhưng giao diện vẫn giấu màn — phải khớp cặp.
+        NEXT_PUBLIC_ENABLE_DEBUG_INVESTIGATE: ${ENABLE_DEBUG_INVESTIGATE:-true}
+        NEXT_PUBLIC_ENABLE_FAULT_INJECTION: ${ENABLE_FAULT_INJECTION:-true}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,279 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# Đẩy commit mới lên cùng một nhánh sẽ hủy lần chạy trước để tiết kiệm runner.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend · lint, types, tests
+    runs-on: [self-hosted, linux, x64, cohort3]
+    # Bộ dependency AI làm pip cache vượt giới hạn Actions và bước post-job nén
+    # cache đã khiến hai attempt xanh toàn bộ test vẫn bị hủy đúng phút 20.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check src/ tests/
+
+      - name: Check formatting
+        run: ruff format --check src/ tests/
+
+      - name: Type check
+        run: mypy src/
+
+      - name: Run tests with coverage
+        run: pytest tests/ --tb=short --cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+        env:
+          TESTING: "true"
+          APP_ENV: test
+          OPENAI_API_KEY: test-key
+          DATABASE_URL: sqlite:///./data/ci.db
+          ENABLE_DEMO_FIXTURES: "true"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: coverage.xml
+          retention-days: 7
+
+  backend-postgres:
+    name: Backend · PostgreSQL compatibility
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ai20k
+          POSTGRES_USER: ai20k
+          POSTGRES_PASSWORD: ai20k-ci
+        # Self-hosted runner có thể đã dùng cổng 5432. Chỉ định container port
+        # để GitHub cấp một host port trống cho từng job.
+        ports: ["5432/tcp"]
+        options: >-
+          --health-cmd "pg_isready -U ai20k -d ai20k"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - run: pip install -r requirements.txt
+
+      # Deploy chạy trên Supabase/PostgreSQL, nên schema và các câu upsert phải
+      # được kiểm trên chính dialect đó chứ không chỉ trên SQLite.
+      - name: Migrate, seed, and verify production schema on PostgreSQL
+        run: |
+          python -m src.services.db --seed
+          alembic upgrade head
+          python -m scripts.verify_production_db
+          python -c "from src.services.db import check_database_connection, engine; check_database_connection(engine); print('postgres ready')"
+        env:
+          APP_ENV: test
+          ENABLE_DEMO_FIXTURES: "true"
+          DATABASE_URL: postgresql+psycopg2://ai20k:ai20k-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/ai20k
+
+      - name: Run durability tests against PostgreSQL
+        run: pytest tests/test_services/test_restart_durability.py -q
+        env:
+          TESTING: "true"
+          APP_ENV: test
+          DATABASE_URL: postgresql+psycopg2://ai20k:ai20k-ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/ai20k
+
+  frontend:
+    name: Frontend · lint, types, tests, build
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit and component tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: End-to-end · real API flow
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - run: pip install -r requirements.txt
+
+      - name: Start API
+        run: |
+          uvicorn src.main:app --host 127.0.0.1 --port 8000 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+        env:
+          APP_ENV: development
+          DATABASE_URL: sqlite:///./data/e2e.db
+          DATABASE_SEED_ON_STARTUP: "true"
+
+      # Kiểm tra toàn tuyến trên tiến trình thật: xác thực khách, tạo khiếu nại,
+      # engine điều tra, đăng nhập nhân viên, phê duyệt, audit trail.
+      - name: Run smoke flow
+        run: python scripts/e2e_smoke.py
+        env:
+          API_BASE_URL: http://127.0.0.1:8000
+
+  docker:
+    name: Docker · image builds and serves
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: resolvepay-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify container answers health check
+        run: |
+          docker run -d --name backend-ci -p 8000:8000 \
+            -e DATABASE_URL=sqlite:////app/data/ci.db \
+            -e DATABASE_SEED_ON_STARTUP=true \
+            resolvepay-backend:ci
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health && exit 0
+            sleep 2
+          done
+          echo "Container không trả /health trong thời gian chờ" >&2
+          docker logs backend-ci
+          exit 1
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f backend-ci || true
+
+      # Ảnh frontend dựng từ đúng cây mã đã commit. Trước đây một file mã nguồn
+      # bị .gitignore nuốt mất: máy đã phát triển vẫn chạy, còn mọi bản clone mới
+      # đều hỏng ở bước build. Job này chặn đúng lớp lỗi đó.
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          load: true
+          tags: resolvepay-frontend:ci
+          build-args: NEXT_PUBLIC_API_URL=http://localhost:8000
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify frontend serves every route
+        run: |
+          docker run -d --name frontend-ci -p 3000:3000 resolvepay-frontend:ci
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/ > /dev/null && break
+            sleep 2
+          done
+
+          failed=0
+          for path in / /xac-thuc /tro-ly /khieu-nai /theo-doi /nhan-vien /nhan-vien/dang-nhap \
+                      /nhan-vien/khieu-nai /nhan-vien/xem-xet-thu-cong /nhan-vien/audit \
+                      /nhan-vien/chay-thu; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$path")
+            [ "$code" = "200" ] || { echo "$path trả $code" >&2; failed=1; }
+          done
+
+          missing=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/duong-dan-khong-ton-tai)
+          [ "$missing" = "404" ] || { echo "đường dẫn sai phải trả 404, nhận $missing" >&2; failed=1; }
+
+          if [ "$failed" -ne 0 ]; then docker logs frontend-ci; exit 1; fi
+          echo "Toàn bộ route phục vụ đúng."
+
+      - name: Stop frontend container
+        if: always()
+        run: docker rm -f frontend-ci || true
+
+  audit:
+    name: Dependency audit
+    runs-on: [self-hosted, linux, x64, cohort3]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Audit Python dependencies
+        run: |
+          pip install pip-audit
+          pip-audit --requirement requirements.txt --strict
+        continue-on-error: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Audit npm dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+        continue-on-error: true

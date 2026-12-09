@@ -1,0 +1,94 @@
+{
+  "tickets": [
+    {
+      "ticket_id": "TCK-DEMO-R2-DUPLICATE",
+      "customer_id": "cus_882",
+      "authenticated_user_id": "cus_882",
+      "account_id": "acc_882",
+      "tx_id": "GD-3003",
+      "category": "tru_tien_hai_lan",
+      "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"},
+      "state": "NEW",
+      "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-DEMO-R2-OTHER",
+      "customer_id": "cus_882",
+      "authenticated_user_id": "cus_882",
+      "account_id": "acc_882",
+      "tx_id": "GD-3003",
+      "category": "tru_tien_hai_lan",
+      "reason_code": "khac",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"},
+      "state": "NEW",
+      "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-DEMO-R2-HOLD",
+      "customer_id": "cus_882",
+      "authenticated_user_id": "cus_882",
+      "account_id": "acc_882",
+      "tx_id": "GD-4001",
+      "category": "tru_tien_hai_lan",
+      "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"},
+      "state": "NEW",
+      "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-DEMO-R2-PARTNER-FAILED",
+      "customer_id": "cus_882",
+      "authenticated_user_id": "cus_882",
+      "account_id": "acc_882",
+      "tx_id": "GD-PARTNER-FAILED",
+      "category": "tien_chua_ve",
+      "reason_code": "nguoi_nhan_chua_nhan",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"},
+      "state": "NEW",
+      "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-DEMO-R2-EXTERNAL",
+      "customer_id": "cus_882",
+      "authenticated_user_id": "cus_882",
+      "account_id": "acc_882",
+      "tx_id": "GD-EXT-01",
+      "category": "tru_tien_hai_lan",
+      "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"},
+      "state": "NEW",
+      "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-DUP-RACE-001",
+      "customer_id": "cus_882", "authenticated_user_id": "cus_882", "account_id": "acc_882",
+      "tx_id": "GD-3003", "category": "tru_tien_hai_lan", "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"}, "state": "NEW", "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-FAIL-AGENT-001",
+      "customer_id": "cus_882", "authenticated_user_id": "cus_882", "account_id": "acc_882",
+      "tx_id": "GD-3003", "category": "tru_tien_hai_lan", "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"}, "state": "NEW", "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-RACE-TEST-99",
+      "customer_id": "cus_882", "authenticated_user_id": "cus_882", "account_id": "acc_882",
+      "tx_id": "GD-3003", "category": "tru_tien_hai_lan", "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"}, "state": "NEW", "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-G2-HTTP-GD-3003",
+      "customer_id": "cus_882", "authenticated_user_id": "cus_882", "account_id": "acc_882",
+      "tx_id": "GD-3003", "category": "tru_tien_hai_lan", "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"}, "state": "NEW", "activity_logs": []
+    },
+    {
+      "ticket_id": "TCK-ERR-RES-01",
+      "customer_id": "cus_882", "authenticated_user_id": "cus_882", "account_id": "acc_882",
+      "tx_id": "GD-3003", "category": "tru_tien_hai_lan", "reason_code": "cung_don_hang",
+      "form_data": {"otp_verified": true, "account_id": "acc_882"}, "state": "NEW", "activity_logs": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+# DB local của máy dev, không thuộc về image
+data/*.db
+data/chroma
+# Bản nháp workflow là trạng thái làm việc
+data/workflow_versions/_drafts.json
+docs/
+presentation/
+eval/
+*.md
+!requirements.txt
+.dockerignore
+Dockerfile
+docker-compose.yml

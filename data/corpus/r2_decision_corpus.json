@@ -1,0 +1,993 @@
+{
+  "generated_by": "scripts/build_corpus.py",
+  "workflow_version_id": "WF-000001",
+  "workflow_semver": "1.0.0",
+  "case_count": 20,
+  "cases": [
+    {
+      "case_id": "R2-A1",
+      "rule_id": "A1",
+      "category": "chuyen_nham",
+      "description": "Không có giao dịch SUCCESS tương ứng",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "chuyen_nham",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "FAILED",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "tx_status": "FAILED"
+      },
+      "outcome": {
+        "rule_id": "A1",
+        "classification": "du_lieu_khong_khop",
+        "clause_code": "SOP-INV-NOTFOUND",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "du_lieu_khong_khop",
+        "clause_code": "SOP-INV-NOTFOUND",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-A2",
+      "rule_id": "A2",
+      "category": "chuyen_nham",
+      "description": "Chuyển nhầm nhưng giao dịch hợp lệ",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "chuyen_nham",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "risk_score": "low",
+        "fraud_flag": "none"
+      },
+      "facts_read": {
+        "tx_status": "SUCCESS",
+        "fraud_flag": "none"
+      },
+      "outcome": {
+        "rule_id": "A2",
+        "classification": "tranh_chap_dan_su",
+        "clause_code": "SOP-TRUNGGIAN-KHONGTHUHOI",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "tranh_chap_dan_su",
+        "clause_code": "SOP-TRUNGGIAN-KHONGTHUHOI",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-A3",
+      "rule_id": "A3",
+      "category": "chuyen_nham",
+      "description": "Chuyển nhầm có dấu hiệu gian lận",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "chuyen_nham",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "risk_score": "medium",
+        "fraud_flag": "suspected"
+      },
+      "facts_read": {
+        "tx_status": "SUCCESS",
+        "fraud_flag": "suspected"
+      },
+      "outcome": {
+        "rule_id": "A3",
+        "classification": "nghi_van_gian_lan",
+        "clause_code": "SOP-FRAUD-REVIEW",
+        "target_state": "ESCALATED_FRAUD",
+        "creates_proposal": false,
+        "hitl_required": true,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": "fraud_review",
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "nghi_van_gian_lan",
+        "clause_code": "SOP-FRAUD-REVIEW",
+        "state": "ESCALATED_FRAUD",
+        "hitl_required": true,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-A4",
+      "rule_id": "A4",
+      "category": "chuyen_nham",
+      "description": "Chuyển nhầm đã xác nhận gian lận",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "chuyen_nham",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "risk_score": "high",
+        "fraud_flag": "confirmed"
+      },
+      "facts_read": {
+        "tx_status": "SUCCESS",
+        "fraud_flag": "confirmed"
+      },
+      "outcome": {
+        "rule_id": "A4",
+        "classification": "gian_lan_xac_nhan",
+        "clause_code": "SOP-FRAUD-CONFIRMED",
+        "target_state": "ESCALATED_FRAUD",
+        "creates_proposal": false,
+        "hitl_required": true,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": "fraud_confirmed",
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "gian_lan_xac_nhan",
+        "clause_code": "SOP-FRAUD-CONFIRMED",
+        "state": "ESCALATED_FRAUD",
+        "hitl_required": true,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-B1",
+      "rule_id": "B1",
+      "category": "tien_chua_ve",
+      "description": "Giao dịch lỗi treo, tiền đã bị trừ",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "FAILED",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "tx_status": "FAILED",
+        "money_deducted": true,
+        "amount": 1000000
+      },
+      "outcome": {
+        "rule_id": "B1",
+        "classification": "loi_treo_giao_dich",
+        "clause_code": "SOP-ROLLBACK-TREO",
+        "target_state": "PROPOSED",
+        "creates_proposal": true,
+        "hitl_required": true,
+        "evidence": [
+          "tx_status_FAILED",
+          "money_deducted_true"
+        ],
+        "option": "rollback_ky_thuat",
+        "amount_source": "amount",
+        "amount": 1000000,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "loi_treo_giao_dich",
+        "clause_code": "SOP-ROLLBACK-TREO",
+        "state": "PROPOSED",
+        "hitl_required": true,
+        "evidence": [
+          "tx_status_FAILED",
+          "money_deducted_true"
+        ],
+        "creates_proposal": true
+      }
+    },
+    {
+      "case_id": "R2-B2",
+      "rule_id": "B2",
+      "category": "tien_chua_ve",
+      "description": "Giao dịch thất bại, tiền chưa bị trừ",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "FAILED",
+        "amount": 1000000,
+        "money_deducted": false
+      },
+      "facts_read": {
+        "tx_status": "FAILED",
+        "money_deducted": false
+      },
+      "outcome": {
+        "rule_id": "B2",
+        "classification": "khong_anh_huong_so_du",
+        "clause_code": "SOP-INV-NOIMPACT",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "khong_anh_huong_so_du",
+        "clause_code": "SOP-INV-NOIMPACT",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-B3",
+      "rule_id": "B3",
+      "category": "tien_chua_ve",
+      "description": "Đối tác chậm đối soát",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "PROCESSING",
+        "amount": 1000000,
+        "money_deducted": true,
+        "partner_status": "delayed",
+        "partner_reference": "BANK-REF-CORPUS"
+      },
+      "facts_read": {
+        "tx_status": "PROCESSING",
+        "partner_status": "delayed",
+        "partner_reference": "BANK-REF-CORPUS"
+      },
+      "outcome": {
+        "rule_id": "B3",
+        "classification": "cho_doi_soat_doi_tac",
+        "clause_code": "TT23-15A-SLA30",
+        "target_state": "AWAITING_PARTNER",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "partner_status_delayed",
+          "partner_reference_BANK-REF-CORPUS"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": 30
+      },
+      "observed": {
+        "classification": "cho_doi_soat_doi_tac",
+        "clause_code": "TT23-15A-SLA30",
+        "state": "AWAITING_PARTNER",
+        "hitl_required": false,
+        "evidence": [
+          "partner_status_delayed",
+          "partner_reference_BANK-REF-CORPUS"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-B4",
+      "rule_id": "B4",
+      "category": "tien_chua_ve",
+      "description": "Đối tác báo lỗi",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "PROCESSING",
+        "amount": 1000000,
+        "money_deducted": true,
+        "partner_status": "failed_at_partner",
+        "partner_reference": "BANK-REF-CORPUS"
+      },
+      "facts_read": {
+        "tx_status": "PROCESSING",
+        "partner_status": "failed_at_partner",
+        "amount": 1000000,
+        "partner_reference": "BANK-REF-CORPUS"
+      },
+      "outcome": {
+        "rule_id": "B4",
+        "classification": "loi_phia_doi_tac",
+        "clause_code": "SOP-PARTNER-FAILED",
+        "target_state": "PROPOSED",
+        "creates_proposal": true,
+        "hitl_required": true,
+        "evidence": [
+          "partner_status_failed_at_partner",
+          "partner_reference_BANK-REF-CORPUS"
+        ],
+        "option": "rollback_ky_thuat",
+        "amount_source": "amount",
+        "amount": 1000000,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "loi_phia_doi_tac",
+        "clause_code": "SOP-PARTNER-FAILED",
+        "state": "PROPOSED",
+        "hitl_required": true,
+        "evidence": [
+          "partner_status_failed_at_partner",
+          "partner_reference_BANK-REF-CORPUS"
+        ],
+        "creates_proposal": true
+      }
+    },
+    {
+      "case_id": "R2-B5",
+      "rule_id": "B5",
+      "category": "tien_chua_ve",
+      "description": "Đối tác đã xử lý đúng hạn",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "PENDING",
+        "amount": 1000000,
+        "money_deducted": true,
+        "partner_status": "on_time",
+        "partner_reference": "BANK-REF-CORPUS"
+      },
+      "facts_read": {
+        "tx_status": "PENDING",
+        "partner_status": "on_time"
+      },
+      "outcome": {
+        "rule_id": "B5",
+        "classification": "can_doi_chieu_them",
+        "clause_code": "SOP-INV-RECONCILE",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "can_doi_chieu_them",
+        "clause_code": "SOP-INV-RECONCILE",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-B6",
+      "rule_id": "B6",
+      "category": "tien_chua_ve",
+      "description": "Giao dịch SUCCESS, khách báo chưa nhận",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tien_chua_ve",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "tx_status": "SUCCESS"
+      },
+      "outcome": {
+        "rule_id": "B6",
+        "classification": "can_doi_chieu_them",
+        "clause_code": "SOP-INV-RECONCILE",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "can_doi_chieu_them",
+        "clause_code": "SOP-INV-RECONCILE",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-C1",
+      "rule_id": "C1",
+      "category": "tru_tien_hai_lan",
+      "description": "Trùng lặp nội bộ",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tru_tien_hai_lan",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "duplicate_confirmed": true,
+        "duplicate_amount": 1200000,
+        "matched_tx_id": "GD-CORPUS-DUP",
+        "source": "internal",
+        "time_gap_seconds": 8
+      },
+      "facts_read": {
+        "duplicate_confirmed": true,
+        "source": "internal",
+        "duplicate_amount": 1200000,
+        "matched_tx_id": "GD-CORPUS-DUP"
+      },
+      "outcome": {
+        "rule_id": "C1",
+        "classification": "trung_lap_ky_thuat",
+        "clause_code": "SOP-DUP-INTERNAL",
+        "target_state": "PROPOSED",
+        "creates_proposal": true,
+        "hitl_required": true,
+        "evidence": [
+          "matched_tx_GD-CORPUS-DUP",
+          "internal_dup_confirmed"
+        ],
+        "option": "hoan_tien_giao_dich_trung",
+        "amount_source": "duplicate_amount",
+        "amount": 1200000,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "trung_lap_ky_thuat",
+        "clause_code": "SOP-DUP-INTERNAL",
+        "state": "PROPOSED",
+        "hitl_required": true,
+        "evidence": [
+          "matched_tx_GD-CORPUS-DUP",
+          "internal_dup_confirmed"
+        ],
+        "creates_proposal": true
+      }
+    },
+    {
+      "case_id": "R2-C2",
+      "rule_id": "C2",
+      "category": "tru_tien_hai_lan",
+      "description": "Trùng lặp phía merchant bên thứ ba",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tru_tien_hai_lan",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "duplicate_confirmed": true,
+        "duplicate_amount": 1200000,
+        "matched_tx_id": "GD-CORPUS-DUP",
+        "source": "merchant_third_party",
+        "time_gap_seconds": 8
+      },
+      "facts_read": {
+        "duplicate_confirmed": true,
+        "source": "merchant_third_party",
+        "matched_tx_id": "GD-CORPUS-DUP"
+      },
+      "outcome": {
+        "rule_id": "C2",
+        "classification": "cho_merchant_xac_nhan",
+        "clause_code": "SOP-DUP-MERCHANT",
+        "target_state": "AWAITING_MERCHANT",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "matched_tx_GD-CORPUS-DUP",
+          "merchant_dup_confirmed"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "cho_merchant_xac_nhan",
+        "clause_code": "SOP-DUP-MERCHANT",
+        "state": "AWAITING_MERCHANT",
+        "hitl_required": false,
+        "evidence": [
+          "matched_tx_GD-CORPUS-DUP",
+          "merchant_dup_confirmed"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-C3",
+      "rule_id": "C3",
+      "category": "tru_tien_hai_lan",
+      "description": "Hold chưa release, không phải trùng lặp",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "tru_tien_hai_lan",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true,
+        "duplicate_confirmed": false,
+        "duplicate_amount": 0,
+        "matched_tx_id": null,
+        "source": null,
+        "time_gap_seconds": null
+      },
+      "facts_read": {
+        "duplicate_confirmed": false
+      },
+      "outcome": {
+        "rule_id": "C3",
+        "classification": "khong_du_can_cu",
+        "clause_code": "SOP-DUP-NONE",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "khong_du_can_cu",
+        "clause_code": "SOP-DUP-NONE",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-D1a",
+      "rule_id": "D1a",
+      "category": "hoan_tien",
+      "description": "Học phí chưa được cung cấp",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "hoc_phi",
+        "service_delivered": false,
+        "amount": 1000000
+      },
+      "outcome": {
+        "rule_id": "D1a",
+        "classification": "du_dieu_kien_hoan",
+        "clause_code": "SOP-REFUND-DICHVU",
+        "target_state": "PROPOSED",
+        "creates_proposal": true,
+        "hitl_required": true,
+        "evidence": [
+          "form_declared_merchant_type_hoc_phi",
+          "form_declared_service_delivered_false"
+        ],
+        "option": "hoan_tien_dich_vu_loi",
+        "amount_source": "amount",
+        "amount": 1000000,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "du_dieu_kien_hoan",
+        "clause_code": "SOP-REFUND-DICHVU",
+        "state": "PROPOSED",
+        "hitl_required": true,
+        "evidence": [
+          "form_declared_merchant_type_hoc_phi",
+          "form_declared_service_delivered_false"
+        ],
+        "creates_proposal": true
+      }
+    },
+    {
+      "case_id": "R2-D1b",
+      "rule_id": "D1b",
+      "category": "hoan_tien",
+      "description": "Hóa đơn dịch vụ chưa được cung cấp",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "hoa_don_dich_vu",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "hoa_don_dich_vu",
+        "service_delivered": false,
+        "amount": 1000000
+      },
+      "outcome": {
+        "rule_id": "D1b",
+        "classification": "du_dieu_kien_hoan",
+        "clause_code": "SOP-REFUND-DICHVU",
+        "target_state": "PROPOSED",
+        "creates_proposal": true,
+        "hitl_required": true,
+        "evidence": [
+          "form_declared_merchant_type_hoa_don_dich_vu",
+          "form_declared_service_delivered_false"
+        ],
+        "option": "hoan_tien_dich_vu_loi",
+        "amount_source": "amount",
+        "amount": 1000000,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "du_dieu_kien_hoan",
+        "clause_code": "SOP-REFUND-DICHVU",
+        "state": "PROPOSED",
+        "hitl_required": true,
+        "evidence": [
+          "form_declared_merchant_type_hoa_don_dich_vu",
+          "form_declared_service_delivered_false"
+        ],
+        "creates_proposal": true
+      }
+    },
+    {
+      "case_id": "R2-D2a",
+      "rule_id": "D2a",
+      "category": "hoan_tien",
+      "description": "Học phí đã được cung cấp",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "hoc_phi",
+        "service_delivered": true,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "hoc_phi",
+        "service_delivered": true
+      },
+      "outcome": {
+        "rule_id": "D2a",
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-DADUOCCUNGCAP",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_hoc_phi",
+          "form_declared_service_delivered_true"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-DADUOCCUNGCAP",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_hoc_phi",
+          "form_declared_service_delivered_true"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-D2b",
+      "rule_id": "D2b",
+      "category": "hoan_tien",
+      "description": "Hóa đơn dịch vụ đã được cung cấp",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "hoa_don_dich_vu",
+        "service_delivered": true,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "hoa_don_dich_vu",
+        "service_delivered": true
+      },
+      "outcome": {
+        "rule_id": "D2b",
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-DADUOCCUNGCAP",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_hoa_don_dich_vu",
+          "form_declared_service_delivered_true"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-DADUOCCUNGCAP",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_hoa_don_dich_vu",
+          "form_declared_service_delivered_true"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-D3",
+      "rule_id": "D3",
+      "category": "hoan_tien",
+      "description": "Nạp điện thoại ghi có tức thì",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "nap_dien_thoai",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "nap_dien_thoai",
+        "service_delivered": false
+      },
+      "outcome": {
+        "rule_id": "D3",
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-NAPDT",
+        "target_state": "NO_ACTION_NEEDED",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_nap_dien_thoai",
+          "form_declared_service_delivered_false"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "khong_du_dieu_kien",
+        "clause_code": "SOP-REFUND-NAPDT",
+        "state": "NO_ACTION_NEEDED",
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_nap_dien_thoai",
+          "form_declared_service_delivered_false"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-D4",
+      "rule_id": "D4",
+      "category": "hoan_tien",
+      "description": "Ứng dụng bên thứ ba",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "ung_dung_ben_thu_ba",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "ung_dung_ben_thu_ba",
+        "service_delivered": false
+      },
+      "outcome": {
+        "rule_id": "D4",
+        "classification": "cho_merchant",
+        "clause_code": "SOP-REFUND-3RDPARTY",
+        "target_state": "AWAITING_MERCHANT",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_ung_dung_ben_thu_ba",
+          "form_declared_service_delivered_false"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "cho_merchant",
+        "clause_code": "SOP-REFUND-3RDPARTY",
+        "state": "AWAITING_MERCHANT",
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_ung_dung_ben_thu_ba",
+          "form_declared_service_delivered_false"
+        ],
+        "creates_proposal": false
+      }
+    },
+    {
+      "case_id": "R2-D5",
+      "rule_id": "D5",
+      "category": "hoan_tien",
+      "description": "Merchant type ngoài danh mục",
+      "workflow_version_id": "WF-000001",
+      "workflow_semver": "1.0.0",
+      "fact_dict": {
+        "category": "hoan_tien",
+        "reason_code": null,
+        "merchant_type": "khac",
+        "service_delivered": false,
+        "tx_found": true,
+        "tx_status": "SUCCESS",
+        "amount": 1000000,
+        "money_deducted": true
+      },
+      "facts_read": {
+        "merchant_type": "khac",
+        "service_delivered": false
+      },
+      "outcome": {
+        "rule_id": "D5",
+        "classification": "can_nhan_vien_xem_xet",
+        "clause_code": "SOP-HUMAN-REVIEW",
+        "target_state": "PENDING_HUMAN_REVIEW",
+        "creates_proposal": false,
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_khac",
+          "form_declared_service_delivered_false"
+        ],
+        "option": null,
+        "amount_source": null,
+        "amount": null,
+        "escalate_reason": null,
+        "sla_days": null
+      },
+      "observed": {
+        "classification": "can_nhan_vien_xem_xet",
+        "clause_code": "SOP-HUMAN-REVIEW",
+        "state": "PENDING_HUMAN_REVIEW",
+        "hitl_required": false,
+        "evidence": [
+          "form_declared_merchant_type_khac",
+          "form_declared_service_delivered_false"
+        ],
+        "creates_proposal": false
+      }
+    }
+  ]
+}
