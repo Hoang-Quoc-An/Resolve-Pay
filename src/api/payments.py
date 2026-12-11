@@ -13,7 +13,7 @@ from src.api.transactions import get_authenticated_user_id
 from src.api.transfers import _error, _source
 from src.config import get_settings
 from src.models.transaction import Account, AccountType, Transaction, TransactionStatus
-from src.models.transfer_intent import TransferIntent, TransferIntentStatus
+from src.models.transfer_intent import PaymentPosting, TransferIntent, TransferIntentStatus
 from src.services.db import get_db
 from src.services.ledger_service import SUSPENSE_ACCOUNT_ID, post_transfer
 
@@ -120,6 +120,7 @@ def create_payment(
     # suspense — đó cũng chính là nguồn tài trợ khi khách khiếu nại đúng ca này.
     credited_account_id = SUSPENSE_ACCOUNT_ID if scenario == "timeout_after_debit" else merchant.account_id
     for tx in txs:
+        db.add(PaymentPosting(tx_id=tx.tx_id, intent_id=intent.intent_id))
         post_transfer(
             db,
             from_account_id=source.account_id,

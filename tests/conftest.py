@@ -57,11 +57,48 @@ def mock_llm():
 
 
 @pytest.fixture
-def engine_database(tmp_path, monkeypatch):
+def seed_duplicate_evidence():
+    """Record the payment requests and debits in the historical test examples."""
+    from sqlalchemy.orm import Session
+    from src.models.transfer_intent import PaymentPosting, TransferIntent, TransferIntentStatus
+    from src.services.ledger_service import post_transfer
+
+    def seed(engine):
+        with Session(engine) as db, db.begin():
+            for first, second in [("GD-3003", "GD-3004"), ("GD-1101", "GD-1102-MATCH"), ("GD-EXT-01", "GD-EXT-02")]:
+                tx = db.get(Transaction, first)
+                db.add(
+                    TransferIntent(
+                        intent_id=first,
+                        owner_id=tx.owner_id,
+                        idempotency_key=first,
+                        status=TransferIntentStatus.POSTED,
+                        tx_id=first,
+                        created_at=tx.created_at,
+                    )
+                )
+                db.flush()
+                for tx_id in (first, second):
+                    db.add(PaymentPosting(tx_id=tx_id, intent_id=first))
+                    post_transfer(
+                        db,
+                        from_account_id="acc_882",
+                        to_account_id=tx.merchant_id,
+                        amount=tx.amount,
+                        tx_id=tx_id,
+                        created_at=db.get(Transaction, tx_id).created_at,
+                    )
+
+    return seed
+
+
+@pytest.fixture
+def engine_database(tmp_path, monkeypatch, seed_duplicate_evidence):
     """Run Role 3 engine tests against the real NV2 tools and a file-backed DB."""
     engine = create_engine(f"sqlite:///{tmp_path / 'engine-integration.db'}")
     init_db(engine)
     seed_database(engine)
+    seed_duplicate_evidence(engine)
     with engine.begin() as connection:
         connection.execute(
             insert(Transaction),

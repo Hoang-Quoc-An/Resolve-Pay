@@ -24,10 +24,11 @@ class ActivityLogSpy:
 
 
 @pytest.fixture
-def tool_context(tmp_path, monkeypatch):
+def tool_context(tmp_path, monkeypatch, seed_duplicate_evidence):
     engine = create_engine(f"sqlite:///{tmp_path / 'duplicate-tool-test.db'}")
     init_db(engine)
     seed_database(engine)
+    seed_duplicate_evidence(engine)
     test_session_factory = sessionmaker(bind=engine)
     log_spy = ActivityLogSpy()
 
@@ -114,7 +115,7 @@ def test_check_duplicate_transaction_resolves_third_party_source_from_registry(t
     }
 
 
-def test_check_duplicate_transaction_selects_nearest_match(tool_context):
+def test_check_duplicate_transaction_ignores_unlinked_nearer_match(tool_context):
     engine, _ = tool_context
     with engine.begin() as connection:
         connection.execute(
@@ -133,8 +134,8 @@ def test_check_duplicate_transaction_selects_nearest_match(tool_context):
 
     result = _invoke("GD-3003")
 
-    assert result["matched_tx_id"] == "GD-3005"
-    assert result["time_gap_seconds"] == 3
+    assert result["matched_tx_id"] == "GD-3004"
+    assert result["time_gap_seconds"] == 8
 
 
 def test_check_duplicate_transaction_rejects_cross_owner_without_leaking_match(tool_context):
@@ -180,3 +181,28 @@ def test_check_duplicate_transaction_returns_not_found_error(tool_context):
         "error_code": "TX_NOT_FOUND",
         "message": "Không tìm thấy giao dịch.",
     }
+
+
+@pytest.mark.parametrize("merchant", ["m_772", "m_ext_01"])
+def test_payment_request_controls_duplicate_evidence(tool_context, monkeypatch, merchant):
+    from types import SimpleNamespace
+    from src.api import payments
+
+    monkeypatch.setattr(payments, "get_settings", lambda: SimpleNamespace(enable_fault_injection=True))
+    with sessionmaker(bind=tool_context[0])() as db:
+
+        def pay(key, scenario):
+            request = payments.PaymentRequest(
+                idempotency_key=key, amount=100000, merchant_id=merchant, reference_code="same-order", scenario=scenario
+            )
+            return payments.create_payment(request, "cus_882", db)
+
+        first = pay("normal-001", "normal")
+        second = pay("normal-002", "normal")
+        double = pay("double-001", "double_click")
+        assert not _invoke(first.tx_id)["duplicate_confirmed"]
+        assert not _invoke(second.tx_id)["duplicate_confirmed"]
+        for tx_id in double.transaction_ids:
+            result = _invoke(tx_id)
+            assert result["duplicate_confirmed"]
+            assert result["duplicate_amount"] == 100000

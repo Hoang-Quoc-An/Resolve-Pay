@@ -27,3 +27,12 @@ class TransferIntent(Base):
     )
     tx_id: Mapped[str | None] = mapped_column(String, ForeignKey("transaction.tx_id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PaymentPosting(Base):
+    """Transaction posted for a single authenticated payment request."""
+
+    __tablename__ = "payment_posting"
+
+    tx_id: Mapped[str] = mapped_column(ForeignKey("transaction.tx_id"), primary_key=True)
+    intent_id: Mapped[str] = mapped_column(ForeignKey("transfer_intent.intent_id"), index=True)

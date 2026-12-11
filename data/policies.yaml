@@ -162,11 +162,11 @@
   clause_code: "SOP-DUP-INTERNAL"
   source_type: "sop_noi_bo"
   source_ref: "SOP xử lý trùng lặp giao dịch nội bộ"
-  applies_to: {category: "tru_tien_hai_lan", duplicate_source: "internal"}
+  applies_to: {category: "tru_tien_hai_lan", duplicate_confirmed: true}
   effective_from: "2026-01-01"
   effective_to: null
   outcome: "duoc_hoan"
-  citation_customer: "Chúng tôi xác nhận có 2 giao dịch trùng cùng mã tham chiếu và số tiền. Giao dịch thừa sẽ được hoàn lại sau khi bộ phận kiểm soát phê duyệt."
+  citation_customer: "Sổ cái của ví ghi nhận hai lần trừ tiền cho một yêu cầu thanh toán. Khoản trừ thừa sẽ được hoàn sau khi nhân viên duyệt."
   citation_internal: "Trùng lặp kỹ thuật phía ví; đủ điều kiện hoàn giao dịch thừa sau HITL."
   source_doc: "sop_noi_bo/sop-trung-lap.md"
   page: null

@@ -3,6 +3,11 @@
 from decimal import Decimal
 
 from langchain_core.tools import tool
+from sqlalchemy import select
+
+from src.models.ledger import LedgerDirection, LedgerEntry
+from src.models.transaction import Account, AccountType, Transaction
+from src.models.transfer_intent import PaymentPosting
 
 from src.middleware.pdpa_filter import guard_owner
 from src.services.db import SessionLocal
@@ -23,19 +28,7 @@ def _number(value: Decimal | float) -> int | float:
 
 @tool
 def check_duplicate_transaction(tx_id: str, authenticated_user_id: str) -> dict:
-    """Kiểm tra một giao dịch có trùng với giao dịch gần nhất hay không.
-
-    Hai giao dịch được xem là trùng khi khác mã giao dịch, cùng chủ sở hữu,
-    cùng mã tham chiếu, cùng số tiền, cùng merchant và nằm trong cửa sổ thời
-    gian cho phép. Nguồn xử lý được tra từ settlement registry của merchant.
-
-    Args:
-        tx_id: Mã giao dịch cần kiểm tra.
-        authenticated_user_id: ID khách hàng lấy từ phiên xác thực.
-
-    Returns:
-        Kết quả đối chiếu hoặc lỗi TX_NOT_FOUND/NOT_OWNER.
-    """
+    """Verify two distinct wallet debits for one authenticated payment request."""
     with SessionLocal() as session:
         repository = TransactionRepository(session, log_activity_hook=log_activity)
         transaction = repository.get_transaction_by_tx_id(tx_id)
@@ -50,8 +43,44 @@ def check_duplicate_transaction(tx_id: str, authenticated_user_id: str) -> dict:
         if access_error is not None:
             return access_error
 
-        matched_transaction = repository.find_duplicate_transaction(transaction)
-        if matched_transaction is None:
+        intent_id = session.scalar(select(PaymentPosting.intent_id).where(PaymentPosting.tx_id == tx_id))
+        postings = (
+            session.scalars(select(Transaction).join(PaymentPosting).where(PaymentPosting.intent_id == intent_id)).all()
+            if intent_id
+            else []
+        )
+        peers = [
+            tx
+            for tx in postings
+            if tx.tx_id != tx_id
+            and tx.owner_id == transaction.owner_id
+            and tx.merchant_id == transaction.merchant_id
+            and tx.amount == transaction.amount
+            and tx.reference_code == transaction.reference_code
+        ]
+        entries = session.execute(
+            select(LedgerEntry, Account)
+            .join(Account)
+            .where(
+                LedgerEntry.tx_id.in_([tx.tx_id for tx in postings]),
+                Account.customer_id == authenticated_user_id,
+                Account.type == AccountType.PERSONAL,
+            )
+        ).all()
+        debits = [
+            entry
+            for entry, account in entries
+            if entry.direction == LedgerDirection.DEBIT and entry.amount == transaction.amount
+        ]
+        if (
+            len(postings) != 2
+            or len(peers) != 1
+            or len(entries) != 2
+            or len(debits) != 2
+            or len({e.tx_id for e in debits}) != 2
+            or len({e.account_id for e in debits}) != 1
+            or len({e.journal_id for e in debits}) != 2
+        ):
             return {
                 "duplicate_confirmed": False,
                 "matched_tx_id": None,
@@ -59,6 +88,7 @@ def check_duplicate_transaction(tx_id: str, authenticated_user_id: str) -> dict:
                 "source": None,
             }
 
+        matched_transaction = peers[0]
         matched_access_error = guard_owner(
             matched_transaction.owner_id,
             authenticated_user_id,

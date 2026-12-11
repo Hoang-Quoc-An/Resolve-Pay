@@ -230,3 +230,30 @@ def test_v1_real_upstream_seam_auth_complaint_engine_and_proposal():
         detail = client.get(f"/api/v1/tickets/{ticket_id}", headers=headers)
         assert executed.json()["status"] == "EXECUTED"
         assert detail.json()["state"] == "EXECUTED"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "scenario,expected", [("normal", "PENDING_HUMAN_REVIEW"), ("double_click", "PENDING_APPROVAL")]
+)
+async def test_external_payment_evidence_flow(engine_database, monkeypatch, scenario, expected):
+    from types import SimpleNamespace
+    from sqlalchemy.orm import Session
+    from src.api import payments
+
+    monkeypatch.setattr(payments, "get_settings", lambda: SimpleNamespace(enable_fault_injection=True))
+    with Session(engine_database) as db:
+        request = payments.PaymentRequest(
+            idempotency_key="external-pay",
+            merchant_id="m_ext_01",
+            amount=100000,
+            reference_code="order-example",
+            scenario=scenario,
+        )
+        payment = payments.create_payment(request, "cus_882", db)
+    result = await agent.ainvoke(_ticket(tx_id=payment.tx_id, category="tru_tien_hai_lan"))
+    assert result["state"] == expected
+    if scenario == "double_click":
+        assert result["proposal"]["amount"] == 100000
+    else:
+        assert not result.get("proposal")

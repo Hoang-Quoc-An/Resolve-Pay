@@ -257,7 +257,6 @@ rules:
       priority: 10
       when:
         duplicate_confirmed: true
-        source: internal
       then:
         classification: trung_lap_ky_thuat
         clause_code: SOP-DUP-INTERNAL
@@ -270,32 +269,16 @@ rules:
           - internal_dup_confirmed
         reason: "Phát hiện duplicate nội bộ đủ căn cứ"
 
-    - rule_id: C2
-      category: tru_tien_hai_lan
-      priority: 20
-      when:
-        duplicate_confirmed: true
-        source: merchant_third_party
-      then:
-        classification: cho_merchant_xac_nhan
-        clause_code: SOP-DUP-MERCHANT
-        target_state: AWAITING_MERCHANT
-        creates_proposal: false
-        evidence:
-          - "matched_tx_{matched_tx_id}"
-          - merchant_dup_confirmed
-        reason: "Chờ merchant bên thứ ba xác minh duplicate"
-
     - rule_id: C3
       category: tru_tien_hai_lan
       priority: 30
       when: {}
       then:
-        classification: khong_du_can_cu
-        clause_code: SOP-DUP-NONE
-        target_state: NO_ACTION_NEEDED
+        classification: can_nhan_vien_xem_xet
+        clause_code: SOP-HUMAN-REVIEW
+        target_state: PENDING_HUMAN_REVIEW
         creates_proposal: false
-        reason: "Không có giao dịch khớp đủ tiêu chí duplicate"
+        reason: "Cần nhân viên xác minh các lần ghi nợ trong sổ cái"
 
     # ================================================================
     # Bảng D — hoan_tien
