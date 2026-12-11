@@ -163,7 +163,9 @@ async def _run_and_persist_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
     try:
         result = await agent.ainvoke(ticket)
         if isinstance(result.get("proposal"), dict):
-            register_proposal(RefundProposal(**result["proposal"]))
+            proposal = RefundProposal(**result["proposal"])
+            register_proposal(proposal)
+            result["proposal"] = proposal.model_dump(mode="json")
         ticket.update(result)
     except Exception as exc:
         previous_state = ticket.get("state", TicketState.NEW.value)
@@ -444,13 +446,15 @@ async def appeal_rejected_ticket(
 
     # 4. Tạo proposal mới tăng recommended_tier lên 1 cấp
     old_proposal = ticket.get("proposal", {})
-    old_tier = old_proposal.get("recommended_tier", "L1")
+    registered_proposal = get_proposal_by_ticket(ticket_id)
+    old_tier = (registered_proposal.recommended_tier if registered_proposal else None) or old_proposal.get(
+        "recommended_tier", "L1"
+    )
     tier_order = ["L1", "L2", "L3", "L4"]
     current_idx = tier_order.index(old_tier) if old_tier in tier_order else 0
     new_tier = tier_order[min(current_idx + 1, 3)]
 
     new_proposal_id = f"RP-APPEAL-{ticket_id}"
-    registered_proposal = get_proposal_by_ticket(ticket_id)
     if registered_proposal is not None:
         appealed_proposal = registered_proposal.model_copy(
             deep=True,

@@ -197,6 +197,7 @@ describe("chuyển đổi dữ liệu", () => {
         citation_internal: "Nội dung nội bộ",
         citation_customer: "Nội dung cho khách",
       },
+      routing_history: [{ id: 1, kind: "initial", tier: "L3", reasons: ["Cờ nghi ngờ gian lận yêu cầu L3."] }],
       risk_factors: [{ level: "low", label: "Không phát hiện", detail: "Đạt" }],
       approval_chain: [
         {
@@ -227,6 +228,7 @@ describe("chuyển đổi dữ liệu", () => {
 
     const detail = await getCaseDetail("RP-1", "token");
     expect(detail.proposal.recommendedTier).toBe("L3");
+    expect(detail.routingHistory?.[0].reasons).toEqual(["Cờ nghi ngờ gian lận yêu cầu L3."]);
     expect(detail.policy.citationInternal).toBe("Nội dung nội bộ");
     expect(detail.riskFactors).toHaveLength(1);
     expect(detail.approvalChain[0].approverId).toBe("nv_103");

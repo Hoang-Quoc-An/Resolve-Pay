@@ -15,7 +15,7 @@ def request_human_approval(proposal_id: str) -> dict:
     if not proposal:
         raise HTTPException(status_code=404, detail="PROPOSAL_NOT_FOUND")
 
-    rec_tier = route_tier(
+    rec_tier = proposal.recommended_tier or route_tier(
         amount=proposal.amount,
         risk_score=proposal.risk_score,
         fraud_flag=proposal.fraud_flag,

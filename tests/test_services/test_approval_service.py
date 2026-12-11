@@ -399,3 +399,89 @@ def test_reject_proposal_updates_ticket_state():
     assert result.status == ProposalStatus.REJECTED
     assert updated_ticket["state"] == TicketState.REJECTED.value
     assert updated_ticket["proposal"]["status"] == ProposalStatus.REJECTED.value
+
+
+@pytest.mark.parametrize(
+    "amount,base",
+    [
+        (0, 1),
+        (200000, 1),
+        (200000.01, 2),
+        (500000, 2),
+        (500001, 3),
+        (5000000, 3),
+        (5000001, 4),
+    ],
+)
+def test_explanation_matches_routing_matrix(amount, base):
+    from itertools import product
+
+    from src.services.workflow_param_service import DEFAULT_PARAMS_PAYLOAD, workflow_param_service
+
+    params = workflow_param_service.validate_payload(DEFAULT_PARAMS_PAYLOAD)
+    for risk, flag, count in product(("low", "medium", "high"), ("none", "suspected", "confirmed"), (0, 2, 3, 4)):
+        decision = workflow_param_service.explain_tier(amount, risk, count, flag, params)
+        if risk == "high":
+            assert decision.tier == "L4"
+            assert len(decision.reasons) == 1 and "rủi ro cao" in decision.reasons[0]
+            continue
+        after_velocity = min(base + int(count >= 3), 4)
+        after_fraud = max(after_velocity, 3 if flag != "none" else 1)
+        tier = max(after_fraud, 2 if risk == "medium" else 1)
+        assert decision.tier == f"L{tier}"
+        reasons = " ".join(decision.reasons)
+        assert f"thuộc cấp L{base}" in reasons
+        assert ("30 ngày" in reasons) == (base < after_velocity)
+        assert ("gian lận" in reasons) == (after_velocity < after_fraud)
+        assert ("trung bình" in reasons) == (after_fraud < tier)
+
+
+def test_routing_history_persists_and_only_records_successful_changes():
+    from src.services.approval_service import build_case_detail, load_seed_data
+
+    proposal = RefundProposal(proposal_id="RP-history", ticket_id="T-history", amount=350000, option="refund")
+    register_proposal(proposal)
+    register_proposal(proposal)
+
+    def history():
+        return build_case_detail(proposal.proposal_id)["routing_history"]
+
+    (initial,) = history()
+    assert initial["tier"] == "L2" and "350.000 đồng" in initial["reasons"][0]
+    with pytest.raises(HTTPException):
+        modify_proposal_amount(proposal.proposal_id, "nv_102", 700000, "test")
+    assert proposal.amount == 350000 and history() == [initial]
+    modify_proposal_amount(proposal.proposal_id, "nv_103", 700000, "test")
+    escalate_proposal_sla(proposal.proposal_id)
+    escalate_proposal_sla(proposal.proposal_id)
+    load_seed_data()
+    assert [(item["kind"], item["tier"]) for item in history()] == [
+        ("initial", "L2"),
+        ("amount_changed", "L3"),
+        ("sla", "L4"),
+    ]
+    assert history()[0] == initial
+
+
+def test_handoff_keeps_velocity_promotion(monkeypatch):
+    from src.agents.tools.request_human_approval import request_human_approval
+    from src.services import approval_service
+
+    monkeypatch.setattr(approval_service.ticket_repo, "get_ticket", lambda _: {"customer_id": "c1"})
+    monkeypatch.setattr(approval_service, "count_velocity_30d", lambda _: 3)
+    proposal = RefundProposal(proposal_id="RP-velocity", ticket_id="T-velocity", amount=350000, option="refund")
+    register_proposal(proposal)
+    assert request_human_approval.invoke({"proposal_id": proposal.proposal_id})["recommended_tier"] == "L3"
+
+
+def test_legacy_and_appeal_history():
+    from src.services.approval_service import build_case_detail
+
+    old = RefundProposal(proposal_id="old", ticket_id="T-old", amount=350000, option="refund", recommended_tier="L4")
+    register_proposal(old)
+    assert build_case_detail("old")["routing_history"] == []
+    appeal = old.model_copy(update={"proposal_id": "new", "superseded_proposal_id": "old", "rejected_at_tier": "L4"})
+    register_proposal(appeal)
+    register_proposal(appeal)
+    (event,) = build_case_detail("new")["routing_history"]
+    assert event["kind"] == "appeal" and event["tier"] == "L4"

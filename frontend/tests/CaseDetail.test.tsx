@@ -239,3 +239,24 @@ describe("hồ sơ quyết định", () => {
     expect(screen.getByText("RP-CU")).toBeInTheDocument();
   });
 });
+
+describe("căn cứ chọn cấp duyệt", () => {
+  it("hiển thị tuần tự lý do xếp cấp và chuyển cấp", () => {
+    const detail = caseDetail();
+    detail.routingHistory = [
+      { id: 1, kind: "initial", tier: "L2", reasons: ["350.000 đồng thuộc L2."] },
+      { id: 2, kind: "sla", tier: "L3", reasons: ["Quá hạn xử lý ở L2, chuyển hồ sơ lên L3."] },
+    ];
+    render(<CaseDetail detail={detail} session={session("L1", 1)} onBack={noop} onDecision={vi.fn()} />);
+    const panel = within(screen.getByRole("region", { name: "Căn cứ chọn cấp duyệt" }));
+    expect(panel.getByRole("heading")).toHaveTextContent("Vì sao hồ sơ cần L3 duyệt?");
+    const events = panel.getAllByRole("listitem");
+    expect(events[0]).toHaveTextContent("350.000 đồng thuộc L2");
+    expect(events[1]).toHaveTextContent("Quá hạn xử lý ở L2");
+  });
+
+  it("thông báo khi hồ sơ cũ thiếu lịch sử", () => {
+    render(<CaseDetail detail={caseDetail()} session={session("L3", 3)} onBack={noop} onDecision={vi.fn()} />);
+    expect(screen.getByText("Hồ sơ chưa có bản ghi giải thích cấp duyệt.")).toBeVisible();
+  });
+});

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -13,7 +14,7 @@ export default defineConfig({
     alias: {
       // Shim của vinext chỉ được ánh xạ bởi plugin lúc build; test trỏ thẳng
       // sang bản thay thế để component nhập được mà không cần router thật.
-      "next/navigation": new URL("./tests/stubs/next-navigation.ts", import.meta.url).pathname,
+      "next/navigation": fileURLToPath(new URL("./tests/stubs/next-navigation.ts", import.meta.url)),
     },
   },
   test: {

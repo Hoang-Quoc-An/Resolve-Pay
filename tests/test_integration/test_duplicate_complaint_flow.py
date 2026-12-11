@@ -103,6 +103,10 @@ def test_g2_duplicate_flow_runs_end_to_end_through_http_api():
             headers={"X-User-Id": "cus_882"},
         )
         proposal = client.get(f"/api/v1/tickets/{ticket_id}/proposal")
+        case = client.get(
+            f"/api/v1/proposals/{proposal.json()['proposal_id']}/case",
+            headers={"Authorization": "Bearer nv_103"},
+        )
 
     assert dispatch.status_code == 200
     assert detail.status_code == 200
@@ -111,6 +115,11 @@ def test_g2_duplicate_flow_runs_end_to_end_through_http_api():
     assert detail.json()["proposal_id"] is not None
     assert proposal.status_code == 200
     assert proposal.json()["amount"] == 3200000
+    assert case.status_code == 200
+    (initial,) = case.json()["routing_history"]
+    assert initial["kind"] == "initial"
+    assert initial["tier"] == proposal.json()["recommended_tier"]
+    assert "3.200.000 đồng" in initial["reasons"][0]
     assert proposal.json()["status"] == "AWAITING_APPROVAL"
     assert proposal.json()["evidence"] == ["matched_tx_GD-3004", "internal_dup_confirmed"]
 

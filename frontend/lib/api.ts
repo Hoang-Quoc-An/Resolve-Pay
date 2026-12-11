@@ -433,6 +433,7 @@ export async function getManualReviewQueue(sessionToken: string): Promise<QueueI
 }
 
 type ApiCaseDetail = {
+  routing_history?: CaseDetail["routingHistory"];
   proposal: ApiProposal;
   ticket: {
     ticket_id: string;
@@ -480,6 +481,7 @@ export async function getCaseDetail(proposalId: string, sessionToken: string): P
   });
   return {
     proposal: toProposal(detail.proposal),
+    routingHistory: detail.routing_history ?? [],
     ticket: {
       ticketId: detail.ticket.ticket_id,
       customerId: detail.ticket.customer_id,

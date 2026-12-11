@@ -145,6 +145,12 @@ export interface ApprovalChainEntry {
 }
 
 export interface CaseDetail {
+  routingHistory?: Array<{
+    id: number;
+    kind: "initial" | "amount_changed" | "sla" | "appeal";
+    tier: StaffTier;
+    reasons: string[];
+  }>;
   proposal: ProposalSnapshot;
   ticket: {
     ticketId: string;
