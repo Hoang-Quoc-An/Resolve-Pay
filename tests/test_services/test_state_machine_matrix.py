@@ -6,8 +6,8 @@ from src.agents.state import AgentState, TicketState
 from src.services.state_machine import VALID_TRANSITIONS, is_valid_transition, transition_state
 
 
-def test_lifecycle_has_exactly_18_states():
-    assert len(TicketState) == 18
+def test_lifecycle_has_exactly_26_states():
+    assert len(TicketState) == 26
     assert set(VALID_TRANSITIONS) == set(TicketState)
 
 

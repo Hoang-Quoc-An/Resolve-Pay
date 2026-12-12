@@ -24,6 +24,7 @@ from src.services.db import (
     seed_database,
 )
 from src.services.ledger_service import reconcile
+from src.services.return_service import scan_returns
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,10 @@ logger = logging.getLogger(__name__)
 async def sla_background_scanner(interval_seconds: int = 30) -> None:
     """Background task định kỳ quét và escalate các proposal quá hạn SLA."""
     while True:
+        try:
+            await asyncio.to_thread(scan_returns)
+        except Exception:
+            logger.exception("Lỗi quét yêu cầu hoàn trả")
         try:
             count = scan_and_escalate_slas()
             if count > 0:

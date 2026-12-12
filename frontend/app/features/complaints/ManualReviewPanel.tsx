@@ -73,9 +73,19 @@ const ACTIONS: ActionOption[] = [
     action: "close",
     label: "Đóng hồ sơ",
     detail: "Kết thúc xử lý ca này.",
-    states: ["ESCALATED_FRAUD", "EXECUTION_FAILED"],
+    states: ["ESCALATED_FRAUD", "EXECUTION_FAILED", "RECIPIENT_TIMEOUT", "RETURN_FAILED", "RETURN_PARTNER"],
   },
 ];
+
+const returnReasons: Record<string, string> = {
+  INSUFFICIENT_BALANCE: "Số dư người nhận không đủ để hoàn trả.",
+  POSSIBLE_PRIOR_RETURN: "Có giao dịch ngược chiều cùng số tiền. Cần đối chiếu trước khi kết luận.",
+  ACCOUNT_UNAVAILABLE: "Ví nguồn hoặc ví đích không khả dụng.",
+  ORIGINAL_JOURNAL_MISMATCH: "Bút toán gốc không khớp với thông tin chuyển tiền.",
+  INVALID_TRANSFER: "Dữ liệu giao dịch không đủ điều kiện hoàn trả.",
+  ALREADY_REFUNDED: "Giao dịch đã có bút toán hoàn tiền.",
+  UNKNOWN_RECIPIENT: "Chưa xác định được bên nhận.",
+};
 
 export function ManualReviewPanel({
   complaint,
@@ -138,6 +148,9 @@ export function ManualReviewPanel({
   return (
     <form className="review-card" onSubmit={submit}>
       <h2>Xử lý trực tiếp</h2>
+      {complaint.returnReason && <Alert>{returnReasons[complaint.returnReason] ?? "Cần đối chiếu yêu cầu hoàn trả."}</Alert>}
+      {complaint.partnerReference && <p>Mã tra soát đối tác · {complaint.partnerReference}</p>}
+      {complaint.category === "chuyen_nham" && <p>Ghi nhận kết quả hỗ trợ trước khi đóng hồ sơ. Thao tác này không chuyển tiền.</p>}
       <p className="muted-note">
         Ca này không có đề xuất hoàn tiền để phê duyệt. Chọn một hướng xử lý để đưa nó ra khỏi hàng
         chờ.

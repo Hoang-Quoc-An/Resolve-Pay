@@ -462,6 +462,10 @@ def has_refund_journal(session: Session, tx_id: str) -> bool:
     v1 chỉ dựa vào `idempotency_key`, tức là không kiểm được thật: khóa mất đi
     khi tiến trình khởi động lại, còn sổ thì không.
     """
+    from src.models.return_request import ReturnRequest
+
+    if session.scalar(select(ReturnRequest.journal_id).where(ReturnRequest.tx_id == tx_id)):
+        return True
     return (
         session.scalar(
             select(func.count())

@@ -87,9 +87,9 @@
   applies_to: {category: "chuyen_nham", tx_status: "SUCCESS", fraud_flag: "none"}
   effective_from: "2026-01-01"
   effective_to: null
-  outcome: "khong_hanh_dong"
-  citation_customer: "Giao dịch đã chuyển thành công đến đúng thông tin quý khách nhập. Ví điện tử không có quyền tự động thu hồi tiền từ tài khoản người nhận."
-  citation_internal: "Giao dịch hợp lệ; hướng dẫn khách liên hệ người nhận."
+  outcome: "ho_tro_hoan_tra"
+  citation_customer: "Ví hỗ trợ gửi yêu cầu hoàn trả và theo dõi phản hồi. Việc hoàn trả cần sự đồng ý của người nhận và đủ điều kiện giao dịch."
+  citation_internal: "Không tự ghi nợ. Nhắc sau 24 giờ, chuyển chuyên viên sau 72 giờ hoặc khi cần đối chiếu."
   source_doc: "sop_noi_bo/sop-chuyen-nham.md"
   page: null
   anchor_text: "## Điều 3. Giao dịch hợp lệ, ví không tự thu hồi"

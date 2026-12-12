@@ -819,7 +819,7 @@ def execute_proposal(proposal_id: str, idempotency_key: str) -> ExecuteProposalR
             tx_id = str(snapshot["transaction_id"])
             db_session = SessionLocal()
             try:
-                real_tx = db_session.scalar(select(Transaction).where(Transaction.tx_id == tx_id))
+                real_tx = db_session.scalar(select(Transaction).where(Transaction.tx_id == tx_id).with_for_update())
                 if not real_tx:
                     raise HTTPException(status_code=409, detail="TXN_NOT_FOUND_AT_EXECUTION")
                 if customer_id and real_tx.owner_id != customer_id:

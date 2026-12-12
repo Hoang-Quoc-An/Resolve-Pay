@@ -27,6 +27,6 @@ def test_conversation_and_intake_branches_have_one_merge_head() -> None:
     scripts = _script_directory()
     merge_revision = scripts.get_revision("006_merge_conv_intake")
 
-    assert scripts.get_heads() == ["007_payment_posting"]
+    assert scripts.get_heads() == ["008_return_request"]
     assert merge_revision is not None
     assert merge_revision.down_revision == ("005_conversation_type", "005_intake_session")

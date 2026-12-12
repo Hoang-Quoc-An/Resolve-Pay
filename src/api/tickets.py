@@ -117,6 +117,14 @@ _CUSTOMER_VISIBLE_ACTIONS = frozenset(
     {
         "tool.get_transaction_status",
         "tool.get_transaction_history",
+        "return.sent",
+        "return.reminder",
+        "return.accepted",
+        "return.completed",
+        "return.rejected",
+        "return.timeout",
+        "return.review",
+        "return.partner",
         "tool.check_duplicate_transaction",
         "tool.check_partner_bank_status",
         "tool.check_fraud_signal",
@@ -183,8 +191,11 @@ async def _run_and_persist_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
                 "reason": f"Lỗi xảy ra trong quá trình xử lý agent: {exc}",
             }
         )
-    finally:
-        ticket_repo.save_ticket(ticket_id, ticket)
+    if ticket.get("state") == TicketState.AWAITING_RECIPIENT.value:
+        from src.services.return_service import open_return
+
+        return open_return(ticket)
+    ticket_repo.save_ticket(ticket_id, ticket)
     return ticket
 
 
@@ -376,6 +387,8 @@ async def get_ticket_detail(
     else:
         state_label = customer_state_label(state)
 
+    if state == "CLOSED" and ticket.get("classification") == "tranh_chap_dan_su":
+        state_label = "Chuyên viên đã đóng hồ sơ hỗ trợ. Không phát sinh chuyển tiền khi đóng hồ sơ."
     state_label = _enforce_refund_guardrail(state_label, state, ticket_id)
 
     activity_logs = get_activity_logs(ticket_id)

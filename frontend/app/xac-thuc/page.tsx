@@ -137,6 +137,12 @@ export default function VerifyPage() {
             >
               Điền sẵn tài khoản dùng thử
             </Button>
+            <Button variant="ghost" type="button" onClick={() => {
+              setPhone("0907654321");
+              setOtp("482910");
+            }}>
+              Dùng ví người nhận · 0907654321
+            </Button>
           </aside>
         ) : null}
       </div>

@@ -20,7 +20,7 @@ from src.services.partner_bank_service import partner_bank_service
 
 router = APIRouter(tags=["Transfers"])
 
-PARTNER_SCENARIOS = {"partner_delayed", "partner_failed", "partner_on_time"}
+PARTNER_SCENARIOS = {"partner_delayed", "partner_failed", "partner_on_time", "partner_success"}
 SCENARIOS = PARTNER_SCENARIOS | {"normal"}
 
 
@@ -64,7 +64,7 @@ def create_transfer(
     request: TransferRequest, user_id: str = Depends(get_authenticated_user_id), db: Session = Depends(get_db)
 ) -> TransferResponse:
     scenario = request.scenario or "normal"
-    if scenario not in SCENARIOS:
+    if scenario not in SCENARIOS or (scenario == "partner_success" and request.recipient != "linked_wallet"):
         raise _error("INVALID_SCENARIO", status.HTTP_422_UNPROCESSABLE_ENTITY)
     if request.scenario is not None and not get_settings().enable_fault_injection:
         raise _error("SCENARIO_NOT_ALLOWED", status.HTTP_403_FORBIDDEN)
@@ -102,7 +102,7 @@ def create_transfer(
             "partner_on_time": "on_time",
         }.get(scenario, "on_time")
         partner_reference = partner_bank_service.check_status(tx_id)["partner_reference"]
-        tx_status = TransactionStatus.PROCESSING
+        tx_status = TransactionStatus.SUCCESS if scenario == "partner_success" else TransactionStatus.PROCESSING
         # Tiền rời ví khách nhưng chưa tới đích thì treo ở suspense, không bốc hơi.
         credited_account_id = SUSPENSE_ACCOUNT_ID
     else:

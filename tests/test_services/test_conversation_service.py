@@ -466,7 +466,7 @@ def test_khong_co_transition_nao_ra_khoi_ended():
     assert TicketState.EXECUTION_FAILED.value not in svc.CLOSING_STATES
 
 
-def test_bon_trang_thai_dong_thread_bang_settled_states_tru_execution_failed():
+def test_cac_trang_thai_dong_thread_bang_settled_states_tru_execution_failed():
     """Khớp `SETTLED_STATES` của TicketProgress.tsx, trừ đúng một ngoại lệ."""
-    settled = {"NO_ACTION_NEEDED", "EXECUTED", "REJECTED", "CLOSED", "EXECUTION_FAILED"}
+    settled = {"RETURN_COMPLETED", "RECIPIENT_REJECTED", "NO_ACTION_NEEDED", "EXECUTED", "REJECTED", "CLOSED", "EXECUTION_FAILED"}
     assert svc.CLOSING_STATES == settled - {"EXECUTION_FAILED"}

@@ -94,11 +94,31 @@ VALID_TRANSITIONS: dict[TicketState, list[TicketState]] = {
     TicketState.INVESTIGATING: [
         TicketState.PENDING_HUMAN_REVIEW,
         TicketState.NO_ACTION_NEEDED,
+        TicketState.AWAITING_RECIPIENT,
         TicketState.AWAITING_PARTNER,
         TicketState.AWAITING_MERCHANT,
         TicketState.PROPOSED,
         TicketState.ESCALATED_FRAUD,
     ],
+    TicketState.AWAITING_RECIPIENT: [
+        TicketState.RECIPIENT_ACCEPTED,
+        TicketState.RECIPIENT_REJECTED,
+        TicketState.RECIPIENT_TIMEOUT,
+        TicketState.RETURN_FAILED,
+        TicketState.RETURN_PARTNER,
+        TicketState.ESCALATED_FRAUD,
+    ],
+    TicketState.RECIPIENT_ACCEPTED: [TicketState.RETURN_PROCESSING],
+    TicketState.RETURN_PROCESSING: [
+        TicketState.RETURN_COMPLETED,
+        TicketState.RETURN_FAILED,
+        TicketState.ESCALATED_FRAUD,
+    ],
+    TicketState.RECIPIENT_REJECTED: [TicketState.CLOSED],
+    TicketState.RECIPIENT_TIMEOUT: [TicketState.CLOSED],
+    TicketState.RETURN_FAILED: [TicketState.CLOSED],
+    TicketState.RETURN_PARTNER: [TicketState.CLOSED],
+    TicketState.RETURN_COMPLETED: [TicketState.CLOSED],
     TicketState.AWAITING_PARTNER: [
         TicketState.INVESTIGATING,
         TicketState.ESCALATED_SLA,
@@ -244,7 +264,11 @@ def _hydrate_ticket_from_sql(ticket_id: str) -> dict[str, Any] | None:
                 "clause_code": record.clause_code,
                 "evidence": record.evidence or [],
                 "workflow_version_id": record.workflow_version_id,
-                "sla_deadline": record.sla_deadline.isoformat() if record.sla_deadline else None,
+                "sla_deadline": (
+                    record.sla_deadline.replace(tzinfo=record.sla_deadline.tzinfo or UTC).isoformat()
+                    if record.sla_deadline
+                    else None
+                ),
                 "appeal_count": record.appeal_count,
                 "activity_logs": [],
                 "created_at": record.created_at.isoformat(),
@@ -282,9 +306,19 @@ class TicketRepository:
         _notify_conversation(ticket_id, data)
         return data
 
+    def refresh_return(self, ticket_id: str) -> dict[str, Any]:
+        ticket = _hydrate_ticket_from_sql(ticket_id)
+        if ticket is None:
+            raise ValueError("Không tìm thấy hồ sơ hoàn trả")
+        self._store[ticket_id] = ticket
+        _notify_conversation(ticket_id, ticket)
+        return ticket
+
     def get_ticket(self, ticket_id: str) -> dict[str, Any] | None:
         ticket = self._store.get(ticket_id)
         if ticket is not None:
+            if ticket.get("state") in {"AWAITING_RECIPIENT", "RECIPIENT_TIMEOUT", "RETURN_FAILED", "RETURN_PARTNER"}:
+                return _hydrate_ticket_from_sql(ticket_id) or ticket
             return ticket
 
         seeded = self._seed_tickets.get(ticket_id)

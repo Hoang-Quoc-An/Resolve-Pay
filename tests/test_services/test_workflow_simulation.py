@@ -17,7 +17,7 @@ from src.services.workflow_simulation import (
 
 @pytest.fixture
 def payload():
-    return copy.deepcopy(yaml.safe_load((WORKFLOW_VERSION_DIR / "1.0.0.yaml").read_text(encoding="utf-8")))
+    return copy.deepcopy(yaml.safe_load((WORKFLOW_VERSION_DIR / "1.1.0.yaml").read_text(encoding="utf-8")))
 
 
 def _rule(payload, rule_id):
@@ -178,10 +178,10 @@ def test_mo_phong_tat_dinh(payload):
 
 def test_ban_in_cho_nguoi_doc(payload):
     _rule(payload, "C1")["then"]["creates_proposal"] = False
-    payload["semver"] = "1.1.0"
+    payload["semver"] = "1.2.0"
 
     text = format_report(simulate_payload(get_active_workflow(), payload))
 
-    assert "1.0.0 → 1.1.0" in text
+    assert "1.1.0 → 1.2.0" in text
     assert "đổi kết quả" in text
     assert "Độ phủ các rule đã sửa" in text

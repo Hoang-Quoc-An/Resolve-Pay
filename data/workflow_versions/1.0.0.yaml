@@ -16,7 +16,7 @@
 
 version_id: WF-000001
 semver: "1.0.0"
-status: ACTIVE
+status: ARCHIVED
 parent_version_id: null
 created_by: SYSTEM_SEED
 created_at: "2026-08-19T00:00:00Z"

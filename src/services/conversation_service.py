@@ -49,19 +49,25 @@ LOCKING_STATES: frozenset[str] = frozenset(
         TicketState.PROPOSED.value,
         TicketState.PENDING_APPROVAL.value,
         TicketState.AWAITING_PARTNER.value,
+        TicketState.AWAITING_RECIPIENT.value,
+        TicketState.RECIPIENT_TIMEOUT.value,
+        TicketState.RETURN_FAILED.value,
+        TicketState.RETURN_PARTNER.value,
         TicketState.AWAITING_MERCHANT.value,
         TicketState.PENDING_HUMAN_REVIEW.value,
         TicketState.ESCALATED_FRAUD.value,
     }
 )
 
-#: Bốn trạng thái đóng thread — `27-kenh-hoi-thoai.md` §2.2.
+#: Các trạng thái đóng thread — `27-kenh-hoi-thoai.md` §2.2.
 #:
 #: Đây là `SETTLED_STATES` của `frontend/app/features/tracking/TicketProgress.tsx`
 #: **trừ `EXECUTION_FAILED`**. Xem `EXECUTION_FAILED_KEEPS_LOCKED` ngay dưới.
 CLOSING_STATES: frozenset[str] = frozenset(
     {
         TicketState.NO_ACTION_NEEDED.value,
+        TicketState.RETURN_COMPLETED.value,
+        TicketState.RECIPIENT_REJECTED.value,
         TicketState.EXECUTED.value,
         TicketState.REJECTED.value,
         TicketState.CLOSED.value,

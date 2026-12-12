@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from src.agents.state import TicketState
 from src.models.customer import Customer
+from src.models.return_request import ReturnRequest
 from src.models.ticket import Ticket
 
 # Ba nhóm trạng thái dùng chung cho cả hai cổng.
@@ -27,6 +28,9 @@ IN_PROGRESS_STATES: frozenset[str] = frozenset(
         TicketState.VERIFYING_IDENTITY.value,
         TicketState.INVESTIGATING.value,
         TicketState.AWAITING_PARTNER.value,
+        TicketState.AWAITING_RECIPIENT.value,
+        TicketState.RECIPIENT_ACCEPTED.value,
+        TicketState.RETURN_PROCESSING.value,
         TicketState.AWAITING_MERCHANT.value,
         TicketState.PROPOSED.value,
         TicketState.PENDING_APPROVAL.value,
@@ -39,6 +43,9 @@ IN_PROGRESS_STATES: frozenset[str] = frozenset(
 NEEDS_HUMAN_STATES: frozenset[str] = frozenset(
     {
         TicketState.PENDING_HUMAN_REVIEW.value,
+        TicketState.RECIPIENT_TIMEOUT.value,
+        TicketState.RETURN_FAILED.value,
+        TicketState.RETURN_PARTNER.value,
         TicketState.ESCALATED_SLA.value,
         TicketState.ESCALATED_FRAUD.value,
         TicketState.EXECUTION_FAILED.value,
@@ -48,6 +55,8 @@ NEEDS_HUMAN_STATES: frozenset[str] = frozenset(
 RESOLVED_STATES: frozenset[str] = frozenset(
     {
         TicketState.NO_ACTION_NEEDED.value,
+        TicketState.RETURN_COMPLETED.value,
+        TicketState.RECIPIENT_REJECTED.value,
         TicketState.EXECUTED.value,
         TicketState.REJECTED.value,
         TicketState.CLOSED.value,
@@ -67,6 +76,14 @@ SECURITY_ONLY_STATES: frozenset[str] = frozenset({TicketState.ESCALATED_FRAUD.va
 # Khách không bao giờ nhìn thấy tên trạng thái kỹ thuật hay ngôn ngữ nội bộ, nên
 # đây là nguồn duy nhất cho cả trang chi tiết lẫn danh sách khiếu nại.
 CUSTOMER_STATE_LABEL: dict[str, str] = {
+    "AWAITING_RECIPIENT": "Đã gửi yêu cầu hoàn trả. Ví đang chờ người nhận phản hồi.",
+    "RECIPIENT_ACCEPTED": "Người nhận đã đồng ý hoàn trả.",
+    "RETURN_PROCESSING": "Ví đang kiểm tra điều kiện hoàn trả.",
+    "RECIPIENT_REJECTED": "Người nhận đã từ chối. Hãy lưu biên nhận và mã hồ sơ để liên hệ bộ phận hỗ trợ.",
+    "RECIPIENT_TIMEOUT": "Đã hết hạn phản hồi. Chuyên viên sẽ tiếp tục hỗ trợ bạn.",
+    "RETURN_FAILED": "Chưa thể hoàn trả. Chuyên viên đang đối chiếu giao dịch.",
+    "RETURN_COMPLETED": "Tiền đã được chuyển lại vào ví của bạn.",
+    "RETURN_PARTNER": "Đã gửi yêu cầu tra soát đến đối tác. Chuyên viên đang theo dõi phản hồi.",
     "INVESTIGATING": "Hệ thống đang tra cứu giao dịch của quý khách.",
     "AWAITING_PARTNER": (
         "Giao dịch đang được đối soát với ngân hàng đối tác. Thời gian xử lý tối đa theo quy định là 30 ngày làm việc."
@@ -184,6 +201,13 @@ def list_all_tickets(
         )
 
     rows = [_row(ticket, customer) for ticket, customer in db.execute(statement).all()]
+    # Operational details are available to staff only.
+    by_id = {row["ticket_id"]: row for row in rows if row["category"] == "chuyen_nham"}
+    if by_id:
+        for req in db.scalars(select(ReturnRequest).where(ReturnRequest.ticket_id.in_(by_id))):
+            by_id[req.ticket_id].update(
+                amount=req.amount, return_reason=req.reason, partner_reference=req.partner_reference
+            )
     return _attach_proposal(rows)
 
 

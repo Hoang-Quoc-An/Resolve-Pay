@@ -282,7 +282,7 @@ async def test_r2_11_successful_wrong_transfer_is_civil_dispute(r2_context):
         "reasons": [],
     }
     assert result["classification"] == "tranh_chap_dan_su"
-    assert result["state"] == TicketState.NO_ACTION_NEEDED.value
+    assert result["state"] == TicketState.AWAITING_RECIPIENT.value
     _assert_no_proposal(result)
 
 
