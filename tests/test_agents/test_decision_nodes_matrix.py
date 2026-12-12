@@ -20,7 +20,7 @@ pytestmark = pytest.mark.usefixtures("engine_database")
 
 @pytest.mark.asyncio
 async def test_table_a_chuyen_nham_success_fraud_none():
-    """Bảng A: tx_status SUCCESS, fraud_flag none -> tranh_chap_dan_su, NO_ACTION_NEEDED, hitl=False."""
+    """Bảng A: tx_status SUCCESS, fraud_flag none -> tranh_chap_dan_su, AWAITING_RECIPIENT, hitl=False."""
     state: AgentState = {
         "ticket_id": "TCK-A-1",
         "customer_id": "cus_882",
@@ -34,7 +34,7 @@ async def test_table_a_chuyen_nham_success_fraud_none():
     res = await investigate_and_classify_node(state)
     assert res["classification"] == "tranh_chap_dan_su"
     assert res["hitl_required"] is False
-    assert res["state"] == TicketState.NO_ACTION_NEEDED.value
+    assert res["state"] == TicketState.AWAITING_RECIPIENT.value
     assert res.get("proposal") is None
 
 

@@ -192,8 +192,8 @@ async def test_danh_sach_version_cho_o_chon_cua_s10(client, monkeypatch):
     payload = response.json()
     assert payload
     active = next(item for item in payload if item["status"] == "ACTIVE")
-    assert active["semver"] == "1.0.0"
-    assert active["rule_count"] == 20
+    assert active["semver"] == "1.1.0"
+    assert active["rule_count"] == 19
 
 
 @pytest.mark.asyncio
@@ -212,7 +212,7 @@ async def test_chay_thu_tra_ve_ban_va_rule_da_khop(client, monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["rule_id"] == "C1"
-    assert payload["workflow_semver"] == "1.0.0"
+    assert payload["workflow_semver"] == "1.1.0"
     assert payload["workflow_version_id"] == get_active_workflow().version_id
 
 

@@ -23,6 +23,7 @@ class PolicyOutcome(StrEnum):
     ROUTE_MERCHANT = "route_merchant"
     CHO_DOI_SOAT = "cho_doi_soat"
     CHUYEN_NHAN_VIEN = "chuyen_nhan_vien"
+    HO_TRO_HOAN_TRA = "ho_tro_hoan_tra"
     KHONG_HANH_DONG = "khong_hanh_dong"
 
 

@@ -335,6 +335,7 @@ async def run_case(case: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> dic
         state["reason_code"] = case["reason_code"]
 
     try:
+        state["workflow_version_id"] = "WF-000001"
         result = await investigate_and_classify_node(state)
     except Exception as exc:  # noqa: BLE001 — ngoại lệ cũng là hành vi phải giữ
         return {"exception": f"{type(exc).__name__}: {exc}"}

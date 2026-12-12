@@ -75,13 +75,19 @@ export default function TransferPage() {
           </div>
         </div>
 
-        {demoEnabled ? <ScenarioPanel value={scenario} onChange={setScenario} /> : null}
+        {demoEnabled ? <ScenarioPanel value={scenario} onChange={(next) => {
+          setScenario(next);
+          if (next === "partner_success") setDestination("linked");
+        }} /> : null}
 
         <div className="form-card">
           <Field label="Chuyển tới" required>
             <select
               value={destination}
-              onChange={(event) => setDestination(event.target.value as Destination)}
+              onChange={(event) => {
+                setDestination(event.target.value as Destination);
+                if (scenario === "partner_success") setScenario("normal");
+              }}
             >
               <option value="internal">Ví trong hệ thống (theo số điện thoại)</option>
               <option value="linked">Ví liên kết bên ngoài</option>

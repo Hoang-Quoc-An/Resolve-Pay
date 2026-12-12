@@ -5,7 +5,6 @@ engine đang đọc, nên không được để test chạm vào bản đang ch�
 """
 
 import copy
-import shutil
 
 import pytest
 import yaml
@@ -24,7 +23,8 @@ def sandbox(tmp_path, monkeypatch):
     """Registry tạm, tách hẳn khỏi bản đang chạy của repo."""
     target = tmp_path / "workflow_versions"
     target.mkdir()
-    shutil.copy(WORKFLOW_VERSION_DIR / "1.0.0.yaml", target / "1.0.0.yaml")
+    seed = (WORKFLOW_VERSION_DIR / "1.0.0.yaml").read_text(encoding="utf-8")
+    (target / "1.0.0.yaml").write_text(seed.replace("status: ARCHIVED", "status: ACTIVE"), encoding="utf-8")
 
     monkeypatch.setattr(interpreter, "WORKFLOW_VERSION_DIR", target)
     monkeypatch.setattr(registry, "WORKFLOW_VERSION_DIR", target)

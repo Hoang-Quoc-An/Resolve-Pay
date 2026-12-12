@@ -45,6 +45,7 @@ export class ApiError extends Error {
 /** Thông điệp tiếng Việt cho các mã lỗi backend mà người dùng có thể gặp. */
 const ERROR_MESSAGES: Record<string, string> = {
   SESSION_EXPIRED: "Phiên đăng nhập đã hết hạn. Vui lòng xác thực lại.",
+  INVALID_CUSTOMER: "Số điện thoại chưa có ví dùng thử.",
   INVALID_OTP: "Mã xác thực không đúng. Vui lòng kiểm tra lại.",
   TOO_MANY_ATTEMPTS: "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 30 phút.",
   NOT_OWNER: "Giao dịch này không thuộc tài khoản của bạn.",
@@ -267,6 +268,7 @@ type ApiTicket = {
   evidence: string[];
   timeline: Array<{ timestamp: string; action: string; tool_name?: string | null }>;
   proposal_id: string | null;
+  sla_deadline?: string | null;
   response_message: string | null;
   created_at: string;
   updated_at: string;
@@ -293,6 +295,7 @@ export async function getTicket(ticketId: string, sessionToken: string): Promise
       toolName: event.tool_name ?? null,
     })),
     proposalId: ticket.proposal_id,
+    slaDeadline: ticket.sla_deadline ?? null,
     responseMessage: ticket.response_message,
     createdAt: ticket.created_at,
     updatedAt: ticket.updated_at,
@@ -433,6 +436,7 @@ export async function getManualReviewQueue(sessionToken: string): Promise<QueueI
 }
 
 type ApiCaseDetail = {
+  routing_history?: CaseDetail["routingHistory"];
   proposal: ApiProposal;
   ticket: {
     ticket_id: string;
@@ -480,6 +484,7 @@ export async function getCaseDetail(proposalId: string, sessionToken: string): P
   });
   return {
     proposal: toProposal(detail.proposal),
+    routingHistory: detail.routing_history ?? [],
     ticket: {
       ticketId: detail.ticket.ticket_id,
       customerId: detail.ticket.customer_id,
@@ -598,6 +603,8 @@ export async function getTicketAudit(
 // ------------------------------------------- danh sách khiếu nại
 
 type ApiComplaintRow = {
+  return_reason?: string | null;
+  partner_reference?: string | null;
   ticket_id: string;
   customer_id: string;
   customer_name: string | null;
@@ -623,6 +630,8 @@ type ApiComplaintRow = {
 function toComplaintRow(row: ApiComplaintRow): ComplaintListItem {
   return {
     ticketId: row.ticket_id,
+    returnReason: row.return_reason,
+    partnerReference: row.partner_reference,
     customerId: row.customer_id,
     customerName: row.customer_name,
     customerPhone: row.customer_phone,
@@ -1351,3 +1360,23 @@ export function searchPolicies(query: string, staffToken: string) {
   });
 }
 
+
+export interface WalletReturn {
+  ticket_id: string;
+  tx_id: string;
+  amount: number;
+  transferred_at: string;
+  state: string;
+  deadline: string | null;
+  reminded: boolean;
+}
+
+export function getReturns(token: string) {
+  return request<WalletReturn[]>("/api/v1/wallet/returns", { headers: bearer(token) });
+}
+
+export function decideReturn(token: string, ticket: string, action: "accept" | "reject", otp?: string) {
+  return request<{ state: string }>(`/api/v1/wallet/returns/${encodeURIComponent(ticket)}`, {
+    method: "POST", headers: bearer(token), body: JSON.stringify({ action, otp }),
+  });
+}

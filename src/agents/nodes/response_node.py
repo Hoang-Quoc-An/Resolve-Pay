@@ -77,7 +77,14 @@ def build_cskh_response(state: AgentState | dict[str, Any]) -> str:
             f"Đề xuất đang được chuyển đến nhân viên kiểm duyệt theo quy định an toàn. Trạng thái hiện tại: Đang chờ duyệt."
         )
 
+    elif str(curr_state).startswith(("RETURN_", "RECIPIENT_")) or curr_state == "AWAITING_RECIPIENT":
+        from src.services.ticket_query import customer_state_label
+
+        message = customer_state_label(curr_state)
+
     # 4. Giao dịch tranh chấp dân sự (Chuyển nhầm)
+    elif curr_state == "CLOSED" and classification == "tranh_chap_dan_su":
+        message = "Chuyên viên đã đóng hồ sơ hỗ trợ. Không phát sinh chuyển tiền khi đóng hồ sơ."
     elif classification == "tranh_chap_dan_su":
         message = (
             f"Giao dịch {tx_id} của bạn đã hoàn tất thành công. "

@@ -1,0 +1,402 @@
+# Bộ rule nền — bản ACTIVE đầu tiên của workflow registry.
+#
+# Seed từ 18 nhánh của engine v1 (docs/02-nghiep-vu/02-giao-dich-va-workflow.md).
+# Khuôn: docs/02-nghiep-vu/02-giao-dich-va-workflow.md. Vòng đời & governance:
+# docs/02-nghiep-vu/02-giao-dich-va-workflow.md.
+#
+# `rule_id` giữ đúng số hiệu của bảng A/B/C/D trong 10-ma-tran-workflow.md để
+# tra ngược được. Hai nhánh D1 và D2 của bảng gốc dùng OR trên `merchant_type`;
+# DSL §4 không có OR nên mỗi nhánh tách thành hai rule (`D1a`/`D1b`,
+# `D2a`/`D2b`) — 18 nhánh thành 20 rule, hành vi không đổi.
+#
+# `priority` nhỏ hơn = xét trước. Thứ tự khóa trong `when` cũng có ý nghĩa:
+# rule dừng ở điều kiện đầu tiên không khớp, nên khóa đứng trước quyết định
+# tool nào được gọi. Đảo `tx_status` xuống sau `fraud_flag` ở bảng A là bắt
+# `check_fraud_signal` chạy cho cả giao dịch không thành công.
+
+version_id: WF-000002
+semver: "1.1.0"
+status: ACTIVE
+parent_version_id: WF-000001
+created_by: SYSTEM_SEED
+created_at: "2026-12-12T00:00:00Z"
+activated_at: "2026-12-12T00:00:00Z"
+note: "POL-0005: hỗ trợ hoàn trả tự nguyện."
+
+rules:
+  # Schema form tiếp nhận — mở cùng lúc với rule, có chủ đích.
+  #
+  # Nếu ma trận thành dữ liệu mà form vẫn cứng 4 category thì quản lý thêm được
+  # nhánh mới nhưng khách không có cách nào chọn vào nhánh đó — mở khóa đúng
+  # nửa luồng. `required_fields` là thứ tầng API chặn 400 trước khi tới engine.
+  intake_schema:
+    categories:
+      - value: chuyen_nham
+        label: Chuyển nhầm người nhận
+        reason_codes:
+          - {value: wrong_recipient_number, label: Nhập sai số điện thoại người nhận}
+          - {value: wrong_person, label: Chuyển nhầm người}
+          - {value: suspected_scam, label: Nghi bị lừa đảo}
+          - {value: other, label: Lý do khác}
+        required_fields: []
+      - value: tien_chua_ve
+        label: Tiền chưa về tài khoản người nhận
+        reason_codes:
+          - {value: recipient_not_received, label: Người nhận báo chưa nhận được}
+          - {value: failed_but_deducted, label: Giao dịch báo lỗi nhưng vẫn bị trừ tiền}
+          - {value: processing_too_long, label: Giao dịch treo quá lâu}
+          - {value: other, label: Lý do khác}
+        required_fields: []
+      - value: tru_tien_hai_lan
+        label: Bị trừ tiền hai lần
+        reason_codes:
+          - {value: trung_2_lan_cung_don, label: Trừ hai lần cho cùng một đơn}
+          - {value: charged_but_order_missing, label: Bị trừ tiền nhưng không thấy đơn}
+          - {value: other, label: Lý do khác}
+        required_fields: []
+      - value: hoan_tien
+        label: Yêu cầu hoàn tiền dịch vụ
+        reason_codes:
+          - {value: service_not_provided, label: Dịch vụ chưa được cung cấp}
+          - {value: cancelled_before_service, label: Đã hủy trước khi dùng dịch vụ}
+          - {value: third_party_failure, label: Lỗi từ đơn vị cung cấp}
+          - {value: other, label: Lý do khác}
+        # Thiếu hai field này khi category là hoan_tien thì API chặn 400 — engine
+        # không suy diễn và không cấp giá trị mặc định cho lời khai của khách.
+        required_fields: [merchant_type, service_delivered]
+      - value: other_problem
+        label: Vấn đề khác
+        reason_codes:
+          - {value: manual_review, label: Chuyên viên cần xem xét}
+        # Không chạy rule engine; mô tả là dữ liệu bắt buộc cho hàng chờ thủ công.
+        required_fields: [note]
+    merchant_types:
+      - {value: hoc_phi, label: Học phí}
+      - {value: hoa_don_dich_vu, label: Hóa đơn dịch vụ}
+      - {value: nap_dien_thoai, label: Nạp điện thoại}
+      - {value: ung_dung_ben_thu_ba, label: Ứng dụng bên thứ ba}
+      - {value: khac, label: Khác}
+  decision_rules:
+
+    # ================================================================
+    # Bảng A — chuyen_nham
+    # Tool: get_transaction_status → check_fraud_signal
+    #
+    # Bảng A KHÔNG BAO GIỜ tạo proposal, kể cả khi có fraud_flag: cả bốn rule
+    # đều `creates_proposal: false`. Vì vậy cơ chế ghi đè tier không áp cho
+    # category này.
+    # ================================================================
+
+    - rule_id: A2
+      category: chuyen_nham
+      priority: 10
+      when:
+        tx_status: SUCCESS
+        fraud_flag: none
+      then:
+        classification: tranh_chap_dan_su
+        clause_code: SOP-TRUNGGIAN-KHONGTHUHOI
+        target_state: AWAITING_RECIPIENT
+        creates_proposal: false
+        reason: "Gửi yêu cầu hoàn trả tự nguyện"
+
+    - rule_id: A3
+      category: chuyen_nham
+      priority: 20
+      when:
+        tx_status: SUCCESS
+        fraud_flag: suspected
+      then:
+        classification: nghi_van_gian_lan
+        clause_code: SOP-FRAUD-REVIEW
+        target_state: ESCALATED_FRAUD
+        creates_proposal: false
+        hitl_required: true
+        escalate_reason: fraud_review
+        reason: "Chuyển đội an ninh xem xét nghi vấn gian lận"
+
+    - rule_id: A4
+      category: chuyen_nham
+      priority: 30
+      when:
+        tx_status: SUCCESS
+        fraud_flag: confirmed
+      then:
+        classification: gian_lan_xac_nhan
+        clause_code: SOP-FRAUD-CONFIRMED
+        target_state: ESCALATED_FRAUD
+        creates_proposal: false
+        hitl_required: true
+        escalate_reason: fraud_confirmed
+        reason: "Chuyển đội an ninh xử lý gian lận xác nhận"
+
+    # A1 là catch-all: mọi tx_status khác SUCCESS. DSL không có NOT, và không
+    # cần — ba rule SUCCESS ở trên đã lấy hết phần còn lại.
+    - rule_id: A1
+      category: chuyen_nham
+      priority: 40
+      when: {}
+      then:
+        classification: du_lieu_khong_khop
+        clause_code: SOP-INV-NOTFOUND
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        reason: "Không có giao dịch SUCCESS tương ứng"
+
+    # ================================================================
+    # Bảng B — tien_chua_ve
+    # Tool: get_transaction_status → (PENDING/PROCESSING) check_partner_bank_status
+    #       → (nếu tạo proposal) check_fraud_signal
+    #
+    # B6 (SUCCESS) đứng TRƯỚC ba rule partner: nếu để sau, giao dịch SUCCESS sẽ
+    # kéo theo một lời gọi check_partner_bank_status mà v1 không hề gọi.
+    # ================================================================
+
+    - rule_id: B1
+      category: tien_chua_ve
+      priority: 10
+      when:
+        tx_status: FAILED
+        money_deducted: true
+      then:
+        classification: loi_treo_giao_dich
+        clause_code: SOP-ROLLBACK-TREO
+        target_state: PROPOSED
+        creates_proposal: true
+        option: rollback_ky_thuat
+        amount_source: amount
+        evidence:
+          - tx_status_FAILED
+          - money_deducted_true
+        reason: "Dựng đề xuất rollback giao dịch lỗi treo"
+
+    - rule_id: B2
+      category: tien_chua_ve
+      priority: 20
+      when:
+        tx_status: FAILED
+        money_deducted: false
+      then:
+        classification: khong_anh_huong_so_du
+        clause_code: SOP-INV-NOIMPACT
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        reason: "Giao dịch thất bại nhưng tiền chưa bị trừ"
+
+    - rule_id: B6
+      category: tien_chua_ve
+      priority: 30
+      when:
+        tx_status: SUCCESS
+      then:
+        classification: can_doi_chieu_them
+        clause_code: SOP-INV-RECONCILE
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        reason: "Giao dịch SUCCESS cần khách kiểm tra lại tài khoản nhận"
+
+    - rule_id: B3
+      category: tien_chua_ve
+      priority: 40
+      when:
+        partner_status: delayed
+      then:
+        classification: cho_doi_soat_doi_tac
+        clause_code: TT23-15A-SLA30
+        target_state: AWAITING_PARTNER
+        creates_proposal: false
+        sla_days: 30
+        evidence:
+          - "partner_status_{partner_status}"
+          - template: "partner_reference_{partner_reference}"
+            optional: true
+        reason: "Chờ đối tác hoàn tất đối soát"
+
+    - rule_id: B4
+      category: tien_chua_ve
+      priority: 50
+      when:
+        partner_status: failed_at_partner
+      then:
+        classification: loi_phia_doi_tac
+        clause_code: SOP-PARTNER-FAILED
+        target_state: PROPOSED
+        creates_proposal: true
+        option: rollback_ky_thuat
+        amount_source: amount
+        evidence:
+          - partner_status_failed_at_partner
+          - template: "partner_reference_{partner_reference}"
+            optional: true
+        reason: "Đối tác xác nhận lỗi, dựng đề xuất rollback"
+
+    # B5 là catch-all của bảng B: tới đây chỉ còn PENDING/PROCESSING với
+    # partner_status = on_time.
+    - rule_id: B5
+      category: tien_chua_ve
+      priority: 60
+      when: {}
+      then:
+        classification: can_doi_chieu_them
+        clause_code: SOP-INV-RECONCILE
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        reason: "Đối tác báo đã xử lý đúng hạn"
+
+    # ================================================================
+    # Bảng C — tru_tien_hai_lan
+    # Tool: get_transaction_status → get_transaction_history(±10 phút)
+    #       → check_duplicate_transaction → (nếu tạo proposal) check_fraud_signal
+    #
+    # Tiêu chí trùng lặp nằm trong check_duplicate_transaction, KHÔNG nằm ở
+    # đây: hold chưa release khác reference_code nên tool đã trả false.
+    # ================================================================
+
+    - rule_id: C1
+      category: tru_tien_hai_lan
+      priority: 10
+      when:
+        duplicate_confirmed: true
+      then:
+        classification: trung_lap_ky_thuat
+        clause_code: SOP-DUP-INTERNAL
+        target_state: PROPOSED
+        creates_proposal: true
+        option: hoan_tien_giao_dich_trung
+        amount_source: duplicate_amount
+        evidence:
+          - "matched_tx_{matched_tx_id}"
+          - internal_dup_confirmed
+        reason: "Phát hiện duplicate nội bộ đủ căn cứ"
+
+    - rule_id: C3
+      category: tru_tien_hai_lan
+      priority: 30
+      when: {}
+      then:
+        classification: can_nhan_vien_xem_xet
+        clause_code: SOP-HUMAN-REVIEW
+        target_state: PENDING_HUMAN_REVIEW
+        creates_proposal: false
+        reason: "Cần nhân viên xác minh các lần ghi nợ trong sổ cái"
+
+    # ================================================================
+    # Bảng D — hoan_tien
+    # Tool: get_transaction_status → (nếu tạo proposal) check_fraud_signal
+    #
+    # merchant_type và service_delivered là LỜI KHAI CỦA KHÁCH, chưa xác minh —
+    # nên evidence giữ tiền tố `form_declared_`. Thiếu một trong hai field thì
+    # tầng API đã chặn 400 trước khi tới đây.
+    # ================================================================
+
+    - rule_id: D1a
+      category: hoan_tien
+      priority: 10
+      when:
+        merchant_type: hoc_phi
+        service_delivered: false
+      then:
+        classification: du_dieu_kien_hoan
+        clause_code: SOP-REFUND-DICHVU
+        target_state: PROPOSED
+        creates_proposal: true
+        option: hoan_tien_dich_vu_loi
+        amount_source: amount
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Dịch vụ chưa cung cấp, dựng đề xuất hoàn tiền"
+
+    - rule_id: D1b
+      category: hoan_tien
+      priority: 20
+      when:
+        merchant_type: hoa_don_dich_vu
+        service_delivered: false
+      then:
+        classification: du_dieu_kien_hoan
+        clause_code: SOP-REFUND-DICHVU
+        target_state: PROPOSED
+        creates_proposal: true
+        option: hoan_tien_dich_vu_loi
+        amount_source: amount
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Dịch vụ chưa cung cấp, dựng đề xuất hoàn tiền"
+
+    - rule_id: D2a
+      category: hoan_tien
+      priority: 30
+      when:
+        merchant_type: hoc_phi
+        service_delivered: true
+      then:
+        classification: khong_du_dieu_kien
+        clause_code: SOP-REFUND-DADUOCCUNGCAP
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Khách xác nhận dịch vụ đã được cung cấp"
+
+    - rule_id: D2b
+      category: hoan_tien
+      priority: 40
+      when:
+        merchant_type: hoa_don_dich_vu
+        service_delivered: true
+      then:
+        classification: khong_du_dieu_kien
+        clause_code: SOP-REFUND-DADUOCCUNGCAP
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Khách xác nhận dịch vụ đã được cung cấp"
+
+    - rule_id: D3
+      category: hoan_tien
+      priority: 50
+      when:
+        merchant_type: nap_dien_thoai
+      then:
+        classification: khong_du_dieu_kien
+        clause_code: SOP-REFUND-NAPDT
+        target_state: NO_ACTION_NEEDED
+        creates_proposal: false
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Dịch vụ nạp điện thoại ghi có tức thì"
+
+    - rule_id: D4
+      category: hoan_tien
+      priority: 60
+      when:
+        merchant_type: ung_dung_ben_thu_ba
+      then:
+        classification: cho_merchant
+        clause_code: SOP-REFUND-3RDPARTY
+        target_state: AWAITING_MERCHANT
+        creates_proposal: false
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Chuyển merchant bên thứ ba xác minh"
+
+    - rule_id: D5
+      category: hoan_tien
+      priority: 70
+      when: {}
+      then:
+        classification: can_nhan_vien_xem_xet
+        clause_code: SOP-HUMAN-REVIEW
+        target_state: PENDING_HUMAN_REVIEW
+        creates_proposal: false
+        evidence:
+          - "form_declared_merchant_type_{merchant_type}"
+          - "form_declared_service_delivered_{service_delivered}"
+        reason: "Merchant type Khác cần nhân viên xem xét"

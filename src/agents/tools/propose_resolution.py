@@ -9,8 +9,7 @@ from langchain.tools import tool
 from src.agents.state import ProposalStatus, RiskScore
 from src.models.schemas import RefundProposal
 from src.models.transaction import TransactionStatus
-from src.services.approval_service import count_velocity_30d, get_sla_duration_for_tier, register_proposal, route_tier
-from src.services.business_days import add_business_days
+from src.services.approval_service import register_proposal
 from src.services.db import SessionLocal
 from src.services.state_machine import ticket_repo
 from src.services.transaction_repository import TransactionRepository
@@ -41,12 +40,8 @@ def propose_resolution(
     proposal_id = f"RP-{uuid.uuid4().hex[:6].upper()}"
     evidence_list = evidence or []
 
-    # Truy vấn ticket & customer_id để đếm velocity 30 ngày
     ticket = ticket_repo.get_ticket(ticket_id)
-    cid = ticket.get("customer_id", "") if ticket else ""
     target_tx_id = transaction_id or (ticket.get("tx_id") if ticket else None)
-
-    velocity_count = count_velocity_30d(cid) if cid else 0
 
     # Truy vấn giao dịch thật từ TransactionRepository
     real_tx = None
@@ -80,18 +75,6 @@ def propose_resolution(
         else str(real_tx.created_at),
     }
 
-    # Định tuyến cấp phê duyệt với velocity thật
-    recommended_tier = route_tier(
-        amount=amount,
-        risk_score=risk_score,
-        velocity_count=velocity_count,
-        fraud_flag=fraud_flag,
-    )
-
-    # Tính SLA chuẩn theo cấp: L1 (2h), L2 (4h), L3 (1d), L4 (2d)
-    n_days, n_hours = get_sla_duration_for_tier(recommended_tier)
-    sla_deadline = add_business_days(n_days=n_days, n_hours=n_hours)
-
     proposal = RefundProposal(
         proposal_id=proposal_id,
         ticket_id=ticket_id,
@@ -101,8 +84,6 @@ def propose_resolution(
         fraud_flag=fraud_flag,
         clause_code=clause_code,
         txn_snapshot=txn_snapshot,
-        recommended_tier=recommended_tier,
-        sla_deadline=sla_deadline,
         status=ProposalStatus.DRAFT,
         evidence=evidence_list,
         created_by="AI_AGENT",
@@ -114,6 +95,6 @@ def propose_resolution(
     return {
         "status": "success",
         "proposal_id": proposal_id,
-        "recommended_tier": recommended_tier,
+        "recommended_tier": proposal.recommended_tier,
         "proposal": proposal.model_dump(),
     }

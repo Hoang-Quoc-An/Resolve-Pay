@@ -380,6 +380,12 @@ def _build_facts(
             "check_fraud_signal",
             lambda: fetch_fraud_signal(tx_id, authenticated_user_id),
         )
+        if (
+            state.get("category") == "chuyen_nham"
+            and state.get("reason_code") == "suspected_scam"
+            and fraud_info.get("fraud_flag") == "none"
+        ):
+            fraud_info = {**fraud_info, "fraud_flag": "suspected", "risk_score": "medium"}
         state["fraud_info"] = fraud_info
         if "error_code" in fraud_info:
             raise FactSourceError("check_fraud_signal", fraud_info)

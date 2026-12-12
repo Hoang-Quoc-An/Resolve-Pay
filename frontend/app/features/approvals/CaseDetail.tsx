@@ -315,6 +315,23 @@ export function CaseDetail({
             </div>
           </section>
 
+          <section className="review-card" aria-label="Căn cứ chọn cấp duyệt">
+            <h2>Vì sao hồ sơ cần {proposal.recommendedTier} duyệt?</h2>
+            {detail.routingHistory?.length ? (
+              <ol>
+                {detail.routingHistory.map((event) => (
+                  <li key={event.id}>
+                    <strong>{{ initial: "Xếp cấp ban đầu", amount_changed: "Điều chỉnh số tiền",
+                      sla: "Chuyển cấp do quá hạn", appeal: "Khiếu nại lại" }[event.kind]} · {event.tier}</strong>
+                    {event.reasons.map((reason) => <p key={reason}>{reason}</p>)}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p>Hồ sơ chưa có bản ghi giải thích cấp duyệt.</p>
+            )}
+          </section>
+
           <section className="review-card">
             <h2>Quyết định của bạn</h2>
             <Field

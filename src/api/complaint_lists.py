@@ -135,7 +135,15 @@ _ACTION_TARGET: dict[ManualReviewAction, tuple[frozenset[str], TicketState]] = {
         TicketState.EXECUTING,
     ),
     ManualReviewAction.CLOSE: (
-        frozenset({TicketState.ESCALATED_FRAUD.value, TicketState.EXECUTION_FAILED.value}),
+        frozenset(
+            {
+                TicketState.ESCALATED_FRAUD.value,
+                TicketState.EXECUTION_FAILED.value,
+                TicketState.RECIPIENT_TIMEOUT.value,
+                TicketState.RETURN_FAILED.value,
+                TicketState.RETURN_PARTNER.value,
+            }
+        ),
         TicketState.CLOSED,
     ),
 }

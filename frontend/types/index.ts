@@ -75,6 +75,7 @@ export interface TimelineEvent {
 }
 
 export interface TicketSnapshot {
+  slaDeadline?: string | null;
   ticketId: string;
   customerId: string;
   category: ComplaintCategory;
@@ -145,6 +146,12 @@ export interface ApprovalChainEntry {
 }
 
 export interface CaseDetail {
+  routingHistory?: Array<{
+    id: number;
+    kind: "initial" | "amount_changed" | "sla" | "appeal";
+    tier: StaffTier;
+    reasons: string[];
+  }>;
   proposal: ProposalSnapshot;
   ticket: {
     ticketId: string;
@@ -210,6 +217,8 @@ export type StateGroup = "dang_xu_ly" | "can_xu_ly_tay" | "da_giai_quyet";
 
 /** Một dòng trong danh sách khiếu nại, dùng chung cho cả hai cổng. */
 export interface ComplaintListItem {
+  returnReason?: string | null;
+  partnerReference?: string | null;
   ticketId: string;
   customerId: string;
   customerName: string | null;

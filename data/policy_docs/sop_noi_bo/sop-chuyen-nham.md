@@ -34,34 +34,25 @@ Tranh chấp giữa người chuyển và người nhận là **quan hệ dân s
 
 **3.1. Điều kiện áp dụng.** Giao dịch ở trạng thái thành công **và** không có dấu hiệu gian lận. Nếu có dấu hiệu gian lận, hồ sơ chuyển sang [quy trình rà soát gian lận](sop-gian-lan.md), không áp điều này.
 
-**3.2. Kết luận.** Không phát sinh hành động tài chính. Không tạo đề xuất hoàn tiền. Ví không liên hệ người nhận thay khách.
+**3.2. Hỗ trợ hoàn trả tự nguyện.** Chỉ gửi yêu cầu khi giao dịch chuyển tiền thành công, đã ghi nợ và không có tín hiệu gian lận. Không tạo đề xuất hoàn tiền cho L1–L4. Nhân viên không thể đồng ý thay người nhận.
 
 **3.3. Trình tự xử lý.**
-1. Xác nhận giao dịch thành công và thông tin người nhận khớp thông tin khách đã nhập.
-2. Kiểm dấu hiệu gian lận. Có dấu hiệu ⇒ chuyển hồ sơ, dừng quy trình này.
-3. Giải thích cho khách theo mục 3.4, kèm hướng dẫn ở mục 3.5.
+1. Mỗi giao dịch có tối đa một yêu cầu. Gửi vào ví người nhận hoặc tạo tra soát qua đối tác mô phỏng.
+2. Nhắc người nhận sau 24 giờ. Sau 72 giờ chuyển chuyên viên, không tiếp nhận xác nhận muộn.
+3. Khi từ chối, thông báo cho người gửi và kết thúc. Khi đồng ý, xác thực OTP, đối chiếu giao dịch gốc, tài khoản và số dư. Chỉ chuyển đúng số tiền về ví gốc một lần.
+4. Nếu có giao dịch ngược chiều có thể là hoàn trả, thiếu số dư hoặc không đủ điều kiện, dừng ghi nợ và chuyển chuyên viên đối chiếu. Đóng hồ sơ thủ công không chuyển tiền.
 
-**3.4. Nội dung thông báo cho khách hàng.**
+**3.4. Thông báo.** Ví hỗ trợ gửi yêu cầu hoàn trả và theo dõi phản hồi. Việc hoàn trả cần sự đồng ý của người nhận và đủ điều kiện giao dịch.
 
-> Giao dịch đã chuyển thành công đến đúng thông tin quý khách nhập. Ví điện tử không có quyền tự động thu hồi tiền từ tài khoản người nhận.
+**3.5. Theo dõi.** Tra cứu tiến độ bằng mã hồ sơ. Khi không thu hồi được, lưu biên nhận để làm việc với bộ phận hỗ trợ.
 
-**3.5. Hướng dẫn cho khách hàng.** Khách liên hệ trực tiếp người nhận để giải quyết. Ví cung cấp mã giao dịch và thời điểm giao dịch để khách làm bằng chứng khi cần.
-
-**3.6. Ghi chú nội bộ.** Giao dịch hợp lệ; hướng dẫn khách liên hệ người nhận.
+**3.6. Ghi chú nội bộ.** Không yêu cầu người nhận chuyển riêng tới tài khoản khác.
 
 **3.7. Ví cung cấp thông tin gì về người nhận.** Chỉ ba mục: mã giao dịch, thời điểm giao dịch, số tiền. Thêm **bốn số cuối** của số điện thoại hoặc số tài khoản người nhận để khách đối chiếu.
 
 Không cung cấp: họ tên đầy đủ, số điện thoại đầy đủ, số tài khoản đầy đủ, địa chỉ, hay bất kỳ thông tin định danh nào khác của người nhận. Đó là **dữ liệu cá nhân của bên thứ ba** và người nhận không phải bên yêu cầu tra soát. Chuyên viên không được "linh động" ở mục này kể cả khi khách bức xúc — xem `ND13-PDPA-KHONGTIETLO`.
 
 **3.8. Khi khách có văn bản của cơ quan có thẩm quyền.** Chuyên viên **không tự xử lý**. Chuyển Bộ phận Pháp chế trong ngày làm việc, ghi số hiệu văn bản vào nhật ký. Ví cung cấp thông tin **đúng phạm vi văn bản yêu cầu**, không thêm mục nào. Việc thu hồi tiền, nếu có, do cơ quan có thẩm quyền quyết định — ví thực hiện theo quyết định, không tự quyết.
-
-**3.9. Câu chữ cho tình huống khách phản ứng gay gắt.** Ba câu cố định, dùng đúng thứ tự, không tự diễn đạt lại:
-
-1. *"Chúng tôi rất tiếc về sự việc này và hiểu quý khách đang lo lắng."*
-2. *"Chúng tôi đã kiểm tra và giao dịch được thực hiện đúng thông tin quý khách nhập. Ví điện tử không có quyền tự động thu hồi tiền từ tài khoản người nhận."*
-3. *"Chúng tôi có thể cung cấp mã giao dịch và thời điểm giao dịch để quý khách sử dụng khi làm việc với người nhận hoặc cơ quan có thẩm quyền."*
-
-**Không hứa hẹn bất cứ điều gì ngoài ba câu trên**, kể cả "để em xem có cách nào không". Câu đó tạo kỳ vọng mà quy trình không đáp ứng được, và lần liên hệ sau khách sẽ viện dẫn nó.
 
 ## Điều 4. Căn cứ tham chiếu nội bộ
 

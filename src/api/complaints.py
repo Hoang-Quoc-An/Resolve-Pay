@@ -2,11 +2,12 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
-from sqlalchemy import inspect, select
+from sqlalchemy import inspect, select, update
 from sqlalchemy.orm import Session
 
 from src.agents.interpreter import get_active_workflow
 from src.models.complaints import ComplaintCreateRequest, ComplaintCreateResponse
+from src.models.return_request import ReturnRequest
 from src.models.ticket import Ticket
 from src.models.transaction import Transaction
 from src.services.auth_service import AuthService
@@ -75,6 +76,9 @@ def create_complaint(
     if created_at < datetime.now(UTC) - timedelta(days=60):
         raise _error("OUT_OF_CLAIM_WINDOW", status.HTTP_422_UNPROCESSABLE_ENTITY)
 
+    if request.category.value == "chuyen_nham":
+        # Serialize submissions for the same original transfer on both databases.
+        db.execute(update(Transaction).where(Transaction.tx_id == request.tx_id).values(status=Transaction.status))
     duplicate = db.scalar(
         select(Ticket.ticket_id).where(
             Ticket.customer_id == customer_id,
@@ -83,6 +87,12 @@ def create_complaint(
             Ticket.state.not_in(("CLOSED", "REJECTED", "EXECUTED")),
         )
     )
+    if request.category.value == "chuyen_nham":
+        existing = db.get(ReturnRequest, request.tx_id)
+        if existing or duplicate:
+            original = db.get(Ticket, existing.ticket_id if existing else duplicate)
+            if original and original.customer_id == customer_id:
+                return ComplaintCreateResponse(ticket_id=original.ticket_id, state=original.state)
     if duplicate is not None:
         raise _error("DUPLICATE_TICKET", status.HTTP_409_CONFLICT)
 

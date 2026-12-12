@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi import HTTPException
-from sqlalchemy import Column, Float, MetaData, String, Table, Text, select
+from sqlalchemy import Column, Float, Integer, MetaData, String, Table, Text, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.agents.state import ProposalStatus, RiskScore, TicketState
@@ -90,6 +90,19 @@ refund_proposals_table = Table(
     Column("created_at", String),
 )
 
+routing_events_table = Table(
+    "proposal_routing_events",
+    _r3_metadata,
+    Column("id", Integer, primary_key=True),
+    Column("proposal_id", String, nullable=False, index=True),
+    Column("kind", String, nullable=False),
+    Column("tier", String, nullable=False),
+    Column("reasons", Text, nullable=False),
+    Column("param_version_id", String),
+    Column("created_at", String, nullable=False),
+)
+
+
 approval_chains_table = Table(
     "approval_chains",
     _r3_metadata,
@@ -127,7 +140,13 @@ def _init_persistence_tables() -> None:
 _init_persistence_tables()
 
 
-def _upsert(table: Table, values: dict, index_elements: list[str], update_columns: list[str] | None) -> None:
+def _upsert(
+    table: Table,
+    values: dict,
+    index_elements: list[str],
+    update_columns: list[str] | None,
+    routing_event: dict | None = None,
+) -> None:
     """Chạy INSERT ... ON CONFLICT trên cả SQLite lẫn PostgreSQL."""
     dialect = engine.dialect.name
     if dialect == "postgresql":
@@ -146,9 +165,18 @@ def _upsert(table: Table, values: dict, index_elements: list[str], update_column
 
     with engine.begin() as connection:
         connection.execute(statement)
+        if routing_event:
+            connection.execute(
+                routing_events_table.insert().values(
+                    **routing_event,
+                    proposal_id=values["proposal_id"],
+                    tier=values["recommended_tier"],
+                    created_at=datetime.now(UTC).isoformat(),
+                )
+            )
 
 
-def _save_proposal_to_db(proposal: RefundProposal) -> None:
+def _save_proposal_to_db(proposal: RefundProposal, routing_event: dict | None = None) -> None:
     """Lưu 1 proposal vào database persistent."""
     try:
         _upsert(
@@ -171,6 +199,7 @@ def _save_proposal_to_db(proposal: RefundProposal) -> None:
             },
             index_elements=["proposal_id"],
             update_columns=["amount", "recommended_tier", "sla_deadline", "status", "txn_snapshot"],
+            routing_event=routing_event,
         )
     except SQLAlchemyError as exc:
         logger.warning("Không lưu được proposal %s: %s", proposal.proposal_id, exc)
@@ -329,25 +358,43 @@ def get_sla_duration_for_tier(tier: str) -> tuple[int, float]:
         return 2, 0.0
 
 
+def _evaluate_routing(proposal: RefundProposal, amount: float, kind: str) -> tuple[str, dict]:
+    from src.services.workflow_param_service import workflow_param_service
+
+    ticket = ticket_repo.get_ticket(proposal.ticket_id) or {}
+    cid = ticket.get("customer_id")
+    velocity = count_velocity_30d(cid) if cid else 0
+    params, version = workflow_param_service.active_routing_params()
+    decision = workflow_param_service.explain_tier(amount, proposal.risk_score, velocity, proposal.fraud_flag, params)
+    return decision.tier, {"kind": kind, "param_version_id": version, "reasons": json.dumps(decision.reasons)}
+
+
 def register_proposal(proposal: RefundProposal) -> None:
     """Lưu proposal vào database bộ nhớ và SQLite persistent DB."""
     with _approval_lock:
-        ticket = ticket_repo.get_ticket(proposal.ticket_id)
-        cid = ticket.get("customer_id", "") if ticket else ""
-        velocity = count_velocity_30d(cid) if cid else 0
-
-        from src.services.workflow_param_service import workflow_param_service
-
+        event = None
+        existing = get_proposal(proposal.proposal_id)
+        if existing and not proposal.recommended_tier:
+            proposal.recommended_tier = existing.recommended_tier
+            proposal.param_version_id = existing.param_version_id
+            proposal.sla_deadline = existing.sla_deadline
         if not proposal.recommended_tier:
-            tier, param_vid = workflow_param_service.route_tier_dynamic_with_version(
-                amount=proposal.amount,
-                risk_score=proposal.risk_score,
-                velocity_count=velocity,
-                fraud_flag=proposal.fraud_flag.value,
-            )
-            proposal.recommended_tier = tier
-            proposal.param_version_id = param_vid
+            proposal.recommended_tier, event = _evaluate_routing(proposal, proposal.amount, "initial")
+            proposal.param_version_id = event["param_version_id"]
+        elif proposal.superseded_proposal_id and proposal.rejected_at_tier:
+            if proposal.proposal_id not in _proposals_db:
+                event = {
+                    "kind": "appeal",
+                    "reasons": json.dumps(
+                        [
+                            f"Khách yêu cầu xem xét lại quyết định ở {proposal.rejected_at_tier}. "
+                            f"Cấp tiếp nhận khiếu nại lại là {proposal.recommended_tier}."
+                        ]
+                    ),
+                }
         elif not proposal.param_version_id:
+            from src.services.workflow_param_service import workflow_param_service
+
             active_rec = workflow_param_service.get_active_param_record()
             proposal.param_version_id = active_rec.param_version_id if active_rec else "default"
 
@@ -356,7 +403,7 @@ def register_proposal(proposal: RefundProposal) -> None:
             proposal.sla_deadline = add_business_days(n_days=n_days, n_hours=n_hours)
 
         _proposals_db[proposal.proposal_id] = proposal
-        _save_proposal_to_db(proposal)
+        _save_proposal_to_db(proposal, event)
 
 
 def get_proposal(proposal_id: str) -> RefundProposal | None:
@@ -394,7 +441,12 @@ def clear_approval_store() -> None:
 
         try:
             with engine.begin() as connection:
-                for table in (refund_proposals_table, approval_chains_table, idempotency_records_table):
+                for table in (
+                    routing_events_table,
+                    refund_proposals_table,
+                    approval_chains_table,
+                    idempotency_records_table,
+                ):
                     connection.execute(table.delete())
         except SQLAlchemyError as exc:
             logger.warning("Không xóa được dữ liệu phê duyệt đã lưu: %s", exc)
@@ -601,16 +653,13 @@ def modify_proposal_amount(
             raise HTTPException(status_code=400, detail="NOTE_REQUIRED")
 
         old_amount = proposal.amount
-        proposal.amount = new_amount
-
-        ticket = ticket_repo.get_ticket(proposal.ticket_id)
-        cid = ticket.get("customer_id", "") if ticket else ""
-        velocity = count_velocity_30d(cid) if cid else 0
-        new_tier = route_tier(new_amount, proposal.risk_score, velocity, proposal.fraud_flag)
+        new_tier, event = _evaluate_routing(proposal, new_amount, "amount_changed")
 
         if not can_approve_tier(approver.role, new_tier):
             raise HTTPException(status_code=403, detail="OVER_AUTHORITY_AMOUNT_MODIFICATION")
 
+        proposal.amount = new_amount
+        proposal.param_version_id = event["param_version_id"]
         proposal.recommended_tier = new_tier
         proposal.status = ProposalStatus.AWAITING_APPROVAL
         n_days, n_hours = get_sla_duration_for_tier(new_tier)
@@ -630,7 +679,7 @@ def modify_proposal_amount(
         )
         _approval_chains_db.append(chain_entry)
         _save_chain_to_db(chain_entry)
-        _save_proposal_to_db(proposal)
+        _save_proposal_to_db(proposal, event)
 
         log_activity(
             action="modify_proposal_amount",
@@ -770,7 +819,7 @@ def execute_proposal(proposal_id: str, idempotency_key: str) -> ExecuteProposalR
             tx_id = str(snapshot["transaction_id"])
             db_session = SessionLocal()
             try:
-                real_tx = db_session.scalar(select(Transaction).where(Transaction.tx_id == tx_id))
+                real_tx = db_session.scalar(select(Transaction).where(Transaction.tx_id == tx_id).with_for_update())
                 if not real_tx:
                     raise HTTPException(status_code=409, detail="TXN_NOT_FOUND_AT_EXECUTION")
                 if customer_id and real_tx.owner_id != customer_id:
@@ -1057,8 +1106,17 @@ def build_case_detail(proposal_id: str) -> dict:
         except (HTTPException, ValueError) as exc:
             logger.warning("Không tra được chính sách %s cho case %s: %s", clause_code, proposal_id, exc)
 
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(routing_events_table)
+            .where(routing_events_table.c.proposal_id == proposal_id)
+            .order_by(routing_events_table.c.id)
+        ).mappings()
+        routing_history = [{**row, "reasons": json.loads(row["reasons"])} for row in rows]
+
     return {
         "proposal": proposal,
+        "routing_history": routing_history,
         "ticket": {
             "ticket_id": proposal.ticket_id,
             "customer_id": ticket.get("customer_id") or ticket.get("authenticated_user_id"),
@@ -1189,7 +1247,13 @@ def escalate_proposal_sla(proposal_id: str) -> None:
         proposal.sla_deadline = add_business_days(n_days=n_days, n_hours=n_hours)
 
         _sla_breached_set.add(proposal_id)
-        _save_proposal_to_db(proposal)
+        _save_proposal_to_db(
+            proposal,
+            {
+                "kind": "sla",
+                "reasons": json.dumps([f"Quá hạn xử lý ở {current_tier}, chuyển hồ sơ lên {new_tier}."]),
+            },
+        )
 
         log_activity(
             action="sla_breach",

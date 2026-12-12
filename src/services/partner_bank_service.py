@@ -70,6 +70,10 @@ class PartnerBankService:
     ) -> None:
         self._fixtures = dict(fixtures)
 
+    def request_return(self, tx_id: str) -> str:
+        """Simulated acknowledgement only, never confirmation of payment."""
+        return "TRACE-" + _stable_partner_reference(tx_id)
+
     def register_transfer(
         self,
         tx_id: str,

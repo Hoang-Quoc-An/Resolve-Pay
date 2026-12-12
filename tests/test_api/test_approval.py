@@ -237,3 +237,25 @@ def test_internal_execute_rejects_employee_tokens():
     )
     assert res_sys.status_code == 200
     assert res_sys.json()["status"] == "EXECUTED"
+
+
+def test_staff_explanation_uses_policy_at_decision_time(monkeypatch):
+    from src.services.workflow_param_service import DEFAULT_PARAMS_PAYLOAD, workflow_param_service
+
+    params = workflow_param_service.validate_payload(DEFAULT_PARAMS_PAYLOAD)
+    params.tier_limits["L1"].max_amount = 400000
+    monkeypatch.setattr(workflow_param_service, "active_routing_params", lambda: (params, "historical-policy"))
+    proposal = RefundProposal(
+        proposal_id="RP-policy", ticket_id="T-policy", amount=350000, option="refund", fraud_flag="suspected"
+    )
+    register_proposal(proposal)
+    params.tier_limits["L1"].max_amount = 200000
+    route = "/api/v1/proposals/RP-policy"
+    response = client.get(route + "/case", headers={"Authorization": "Bearer nv_103"})
+    assert response.status_code == 200
+    (event,) = response.json()["routing_history"]
+    assert event["tier"] == "L3" and event["param_version_id"] == "historical-policy"
+    assert "400.000 đồng" in event["reasons"][0]
+    assert "nghi ngờ gian lận" in event["reasons"][1]
+    assert client.get(route + "/case").status_code == 401
+    assert "routing_history" not in client.get(route).json()

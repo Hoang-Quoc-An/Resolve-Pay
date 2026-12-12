@@ -7,6 +7,8 @@ tier limits, SLAs, duplicate windows, and velocity thresholds.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -15,7 +17,6 @@ import yaml
 from fastapi import HTTPException
 
 from src.agents.state import RiskScore
-from src.models.approval import ApprovalTier
 from src.models.workflow import (
     WorkflowParam,
     WorkflowParamsPayload,
@@ -65,6 +66,19 @@ def load_default_params_from_file() -> dict[str, Any]:
     return DEFAULT_PARAMS_PAYLOAD
 
 
+@dataclass
+class TierDecision:
+    tier: str
+    reasons: list[str]
+
+
+def money(amount: float) -> str:
+    value = f"{Decimal(str(amount)):,f}"
+    if "." in value:
+        value = value.rstrip("0").rstrip(".")
+    return value.translate(str.maketrans({",": ".", ".": ","})) + " đồng"
+
+
 class WorkflowParamService:
     """Service managing L3 operational parameters with strict validator."""
 
@@ -83,13 +97,16 @@ class WorkflowParamService:
 
     def get_active_params(self) -> WorkflowParamsPayload:
         """Retrieve currently ACTIVE parameter payload or fallback to file defaults."""
-        record = self.repo.get_active_param()
+        return self.active_routing_params()[0]
+
+    def active_routing_params(self) -> tuple[WorkflowParamsPayload, str]:
+        record = self.get_active_param_record()
         if record and record.payload:
             try:
-                return WorkflowParamsPayload.model_validate(record.payload)
-            except Exception:
+                return WorkflowParamsPayload.model_validate(record.payload), record.param_version_id
+            except ValueError:
                 pass
-        return WorkflowParamsPayload.model_validate(load_default_params_from_file())
+        return WorkflowParamsPayload.model_validate(load_default_params_from_file()), "default"
 
     def get_active_param_record(self) -> WorkflowParam | None:
         """Retrieve active WorkflowParam ORM record."""
@@ -153,51 +170,45 @@ class WorkflowParamService:
         fraud_flag: str | None = None,
         params: WorkflowParamsPayload | None = None,
     ) -> str:
-        """Route approval tier using active parameters while preserving un-overridable code guardrails.
+        return self.explain_tier(amount, risk_score, velocity_count, fraud_flag, params).tier
 
-        Un-overridable code guardrails:
-        1. risk_score == 'high' -> L4 immediately.
-        2. Tier by amount (evaluated against dynamic tier_limits).
-        3. velocity_count >= threshold -> promote 1 tier, cap at L4.
-        4. fraud_flag in ('suspected', 'confirmed') -> minimum L3.
-        5. tier == L1 and risk_score == 'medium' -> promote to L2.
-        """
-        active_params = params or self.get_active_params()
-        risk_str = str(risk_score).lower()
+    def explain_tier(
+        self,
+        amount: float,
+        risk_score: str,
+        velocity_count: int = 0,
+        fraud_flag: str | None = None,
+        params: WorkflowParamsPayload | None = None,
+    ) -> TierDecision:
+        params = params or self.get_active_params()
+        risk = str(risk_score).lower()
+        if risk == RiskScore.HIGH.value:
+            return TierDecision("L4", [f"Đề xuất {money(amount)} có mức rủi ro cao, bắt buộc duyệt ở L4."])
 
-        # Guardrail 1: High risk forces L4 immediately
-        if risk_str == RiskScore.HIGH.value:
-            return ApprovalTier.L4.value
-
-        # Step 2: Route by amount based on dynamic tier limits
-        l1_max = active_params.tier_limits["L1"].max_amount or 200000
-        l2_max = active_params.tier_limits["L2"].max_amount or 500000
-        l3_max = active_params.tier_limits["L3"].max_amount or 5000000
-
-        if amount <= l1_max:
-            tier_level = 1
-        elif amount <= l2_max:
-            tier_level = 2
-        elif amount <= l3_max:
-            tier_level = 3
+        limits = [
+            params.tier_limits[f"L{i}"].max_amount or fallback
+            for i, fallback in enumerate((200000, 500000, 5000000), start=1)
+        ]
+        level = next((i for i, limit in enumerate(limits, start=1) if amount <= limit), 4)
+        if level == 1:
+            basis = f"trong hạn mức L1 ({money(limits[0])})"
         else:
-            tier_level = 4
-
-        # Guardrail 3: Velocity count promotes 1 tier up to L4
-        vel_threshold = active_params.velocity_threshold
-        if velocity_count >= vel_threshold:
-            tier_level = min(tier_level + 1, 4)
-
-        # Guardrail 4: Fraud suspected/confirmed requires at least L3
-        if fraud_flag in ["suspected", "confirmed"]:
-            tier_level = max(tier_level, 3)
-
-        # Guardrail 5: Medium risk at L1 promotes to L2
-        if tier_level == 1 and risk_str == RiskScore.MEDIUM.value:
-            tier_level = 2
-
-        tier_map = {1: "L1", 2: "L2", 3: "L3", 4: "L4"}
-        return tier_map[tier_level]
+            basis = f"vượt hạn mức L{level - 1} ({money(limits[level - 2])})"
+        reasons = [f"Số tiền {money(amount)} {basis}, thuộc cấp L{level}."]
+        if velocity_count >= params.velocity_threshold and level < 4:
+            level += 1
+            reasons.append(
+                f"Đã có {velocity_count} đề xuất hoàn tiền trong 30 ngày, "
+                f"đạt ngưỡng {params.velocity_threshold}, nâng lên L{level}."
+            )
+        if fraud_flag in ("suspected", "confirmed") and level < 3:
+            flag = "nghi ngờ gian lận" if fraud_flag == "suspected" else "gian lận đã xác nhận"
+            reasons.append(f"Cờ {flag} yêu cầu cấp duyệt tối thiểu L3.")
+            level = 3
+        if level == 1 and risk == RiskScore.MEDIUM.value:
+            reasons.append("Mức rủi ro trung bình nâng cấp duyệt từ L1 lên L2.")
+            level = 2
+        return TierDecision(f"L{level}", reasons)
 
     def route_tier_dynamic_with_version(
         self,
@@ -208,14 +219,13 @@ class WorkflowParamService:
         params: WorkflowParamsPayload | None = None,
     ) -> tuple[str, str]:
         """Route approval tier and return tuple of (tier, param_version_id)."""
-        active_record = self.get_active_param_record()
-        param_version_id = active_record.param_version_id if active_record else "default"
+        active, param_version_id = self.active_routing_params()
         tier = self.route_tier_dynamic(
             amount=amount,
             risk_score=risk_score,
             velocity_count=velocity_count,
             fraud_flag=fraud_flag,
-            params=params,
+            params=params or active,
         )
         return tier, param_version_id
 

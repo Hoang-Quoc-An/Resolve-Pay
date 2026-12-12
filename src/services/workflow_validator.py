@@ -223,7 +223,7 @@ def _check_dead_rules(by_category: Mapping[str, list[Rule]]) -> list[ValidationF
 
 
 def _check_target_states(rules: Sequence[Rule]) -> list[ValidationFinding]:
-    """5 — `target_state` thuộc 18 state và chuyển tiếp từ INVESTIGATING hợp lệ."""
+    """5 — `target_state` thuộc tập trạng thái và chuyển tiếp từ INVESTIGATING hợp lệ."""
     allowed = VALID_TRANSITIONS.get(EVALUATION_STATE, [])
     findings = []
     for rule in rules:
@@ -236,7 +236,7 @@ def _check_target_states(rules: Sequence[Rule]) -> list[ValidationFinding]:
         except ValueError:
             findings.append(
                 ValidationFinding(
-                    5, f"`target_state` không thuộc 18 trạng thái hợp lệ: {target}", rule.rule_id, rule.category
+                    5, f"`target_state` không thuộc tập trạng thái hợp lệ: {target}", rule.rule_id, rule.category
                 )
             )
             continue

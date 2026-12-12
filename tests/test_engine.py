@@ -71,7 +71,7 @@ async def test_table_a_chuyen_nham_tranh_chap_dan_su():
 
     assert result["classification"] == "tranh_chap_dan_su"
     assert result["hitl_required"] is False
-    assert result["state"] == TicketState.NO_ACTION_NEEDED.value
+    assert result["state"] == TicketState.AWAITING_RECIPIENT.value
     assert result["clause_code"] == "SOP-TRUNGGIAN-KHONGTHUHOI"
     assert result.get("proposal") is None
 

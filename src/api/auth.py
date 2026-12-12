@@ -48,8 +48,10 @@ async def verify_auth(request: AuthVerifyRequest) -> AuthVerifyResponse:
     # OTP delivery is intentionally mocked in this local demo.  Production OTP
     # lookup is a separate integration; unknown demo numbers do not reveal data.
     customer_id = {"0901234567": "cus_882", "0907654321": "cus_777", "0909999999": "cus_910"}.get(
-        request.phone_number, "cus_882"
+        request.phone_number
     )
+    if not customer_id:
+        raise _error("INVALID_CUSTOMER", status.HTTP_401_UNAUTHORIZED)
     AuthService.clear_attempts(request.phone_number)
     token = AuthService.issue_session(customer_id)
     payload = AuthService.decode_session_token(token)

@@ -117,6 +117,14 @@ _CUSTOMER_VISIBLE_ACTIONS = frozenset(
     {
         "tool.get_transaction_status",
         "tool.get_transaction_history",
+        "return.sent",
+        "return.reminder",
+        "return.accepted",
+        "return.completed",
+        "return.rejected",
+        "return.timeout",
+        "return.review",
+        "return.partner",
         "tool.check_duplicate_transaction",
         "tool.check_partner_bank_status",
         "tool.check_fraud_signal",
@@ -163,7 +171,9 @@ async def _run_and_persist_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
     try:
         result = await agent.ainvoke(ticket)
         if isinstance(result.get("proposal"), dict):
-            register_proposal(RefundProposal(**result["proposal"]))
+            proposal = RefundProposal(**result["proposal"])
+            register_proposal(proposal)
+            result["proposal"] = proposal.model_dump(mode="json")
         ticket.update(result)
     except Exception as exc:
         previous_state = ticket.get("state", TicketState.NEW.value)
@@ -181,8 +191,11 @@ async def _run_and_persist_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
                 "reason": f"Lỗi xảy ra trong quá trình xử lý agent: {exc}",
             }
         )
-    finally:
-        ticket_repo.save_ticket(ticket_id, ticket)
+    if ticket.get("state") == TicketState.AWAITING_RECIPIENT.value:
+        from src.services.return_service import open_return
+
+        return open_return(ticket)
+    ticket_repo.save_ticket(ticket_id, ticket)
     return ticket
 
 
@@ -374,6 +387,8 @@ async def get_ticket_detail(
     else:
         state_label = customer_state_label(state)
 
+    if state == "CLOSED" and ticket.get("classification") == "tranh_chap_dan_su":
+        state_label = "Chuyên viên đã đóng hồ sơ hỗ trợ. Không phát sinh chuyển tiền khi đóng hồ sơ."
     state_label = _enforce_refund_guardrail(state_label, state, ticket_id)
 
     activity_logs = get_activity_logs(ticket_id)
@@ -444,13 +459,15 @@ async def appeal_rejected_ticket(
 
     # 4. Tạo proposal mới tăng recommended_tier lên 1 cấp
     old_proposal = ticket.get("proposal", {})
-    old_tier = old_proposal.get("recommended_tier", "L1")
+    registered_proposal = get_proposal_by_ticket(ticket_id)
+    old_tier = (registered_proposal.recommended_tier if registered_proposal else None) or old_proposal.get(
+        "recommended_tier", "L1"
+    )
     tier_order = ["L1", "L2", "L3", "L4"]
     current_idx = tier_order.index(old_tier) if old_tier in tier_order else 0
     new_tier = tier_order[min(current_idx + 1, 3)]
 
     new_proposal_id = f"RP-APPEAL-{ticket_id}"
-    registered_proposal = get_proposal_by_ticket(ticket_id)
     if registered_proposal is not None:
         appealed_proposal = registered_proposal.model_copy(
             deep=True,

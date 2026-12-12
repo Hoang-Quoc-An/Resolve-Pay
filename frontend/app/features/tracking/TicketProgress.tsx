@@ -7,6 +7,8 @@ import { Alert, Badge, Button } from "../../components/ui";
 
 /** Các trạng thái không còn tự đổi nữa — dừng polling khi chạm tới. */
 export const SETTLED_STATES = new Set([
+  "RETURN_COMPLETED",
+  "RECIPIENT_REJECTED",
   "NO_ACTION_NEEDED",
   "EXECUTED",
   "REJECTED",
@@ -19,7 +21,7 @@ const IN_PROGRESS_STATES = new Set(["NEW", "VERIFYING_IDENTITY", "INVESTIGATING"
 type Tone = "success" | "danger" | "warning" | "info";
 
 function tone(state: string): Tone {
-  if (state === "EXECUTED") return "success";
+  if (state === "EXECUTED" || state === "RETURN_COMPLETED") return "success";
   if (state === "REJECTED" || state === "EXECUTION_FAILED") return "danger";
   if (state.startsWith("ESCALATED") || state.startsWith("AWAITING")) return "warning";
   return "info";
@@ -49,6 +51,14 @@ function headline(ticket: TicketSnapshot): string {
  * đầu danh sách; để lọt vào sẽ thành hai dòng trùng nhau.
  */
 const CUSTOMER_STEPS: Record<string, { title: string; summary: string }> = {
+  "return.sent": { title: "Đã gửi yêu cầu hoàn trả", summary: "Yêu cầu đã đến ví người nhận." },
+  "return.reminder": { title: "Đã nhắc người nhận", summary: "Ví vẫn đang chờ phản hồi." },
+  "return.accepted": { title: "Người nhận đồng ý", summary: "Đã xác thực yêu cầu hoàn trả." },
+  "return.completed": { title: "Hoàn trả thành công", summary: "Ví của bạn đã được ghi có." },
+  "return.rejected": { title: "Người nhận từ chối", summary: "Không phát sinh chuyển tiền." },
+  "return.timeout": { title: "Hết hạn phản hồi", summary: "Hồ sơ đã chuyển chuyên viên." },
+  "return.review": { title: "Cần đối chiếu", summary: "Hồ sơ đã chuyển chuyên viên." },
+  "return.partner": { title: "Đã gửi tra soát", summary: "Đang chờ đối tác phản hồi." },
   get_transaction_status: {
     title: "Kiểm tra trạng thái giao dịch",
     summary: "Trạng thái giao dịch đã được đối chiếu với hệ thống.",
@@ -148,7 +158,9 @@ export function TicketProgress({
           <div>
             <h2>{headline(ticket)}</h2>
             {ticket.responseMessage ? <p>{ticket.responseMessage}</p> : null}
-            {ticket.state === "AWAITING_PARTNER" ? (
+            {ticket.state === "AWAITING_RECIPIENT" && ticket.slaDeadline ? (
+              <p>Hạn phản hồi {formatDateTime(ticket.slaDeadline)}. Ví sẽ nhắc sau 24 giờ và chuyển chuyên viên nếu hết hạn.</p>
+            ) : ticket.state === "AWAITING_PARTNER" ? (
               <p>Đang chờ ngân hàng đối tác đối soát. Cập nhật gần nhất: {formatDateTime(ticket.updatedAt)}.</p>
             ) : ticket.state === "AWAITING_MERCHANT" ? (
               <p>Đang chờ đơn vị bán hàng xác minh. Cập nhật gần nhất: {formatDateTime(ticket.updatedAt)}.</p>

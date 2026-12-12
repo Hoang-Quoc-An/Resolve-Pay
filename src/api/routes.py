@@ -12,6 +12,7 @@ from src.api.payments import router as payments_router
 from src.api.policies import router as policies_router
 from src.api.policy_conversation import router as policy_conversation_router
 from src.api.proposals import router as proposals_router
+from src.api.returns import router as returns_router
 from src.api.tickets import router as tickets_router
 from src.api.transactions import router as transactions_router
 from src.api.transfers import router as transfers_router
@@ -35,6 +36,7 @@ router.include_router(transactions_router)
 router.include_router(transfers_router)
 router.include_router(payments_router)
 router.include_router(wallet_router)
+router.include_router(returns_router)
 router.include_router(policies_router)
 router.include_router(complaint_lists_router)
 router.include_router(conversations_router)

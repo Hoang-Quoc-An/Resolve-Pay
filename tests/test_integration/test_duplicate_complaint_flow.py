@@ -103,6 +103,10 @@ def test_g2_duplicate_flow_runs_end_to_end_through_http_api():
             headers={"X-User-Id": "cus_882"},
         )
         proposal = client.get(f"/api/v1/tickets/{ticket_id}/proposal")
+        case = client.get(
+            f"/api/v1/proposals/{proposal.json()['proposal_id']}/case",
+            headers={"Authorization": "Bearer nv_103"},
+        )
 
     assert dispatch.status_code == 200
     assert detail.status_code == 200
@@ -111,6 +115,11 @@ def test_g2_duplicate_flow_runs_end_to_end_through_http_api():
     assert detail.json()["proposal_id"] is not None
     assert proposal.status_code == 200
     assert proposal.json()["amount"] == 3200000
+    assert case.status_code == 200
+    (initial,) = case.json()["routing_history"]
+    assert initial["kind"] == "initial"
+    assert initial["tier"] == proposal.json()["recommended_tier"]
+    assert "3.200.000 đồng" in initial["reasons"][0]
     assert proposal.json()["status"] == "AWAITING_APPROVAL"
     assert proposal.json()["evidence"] == ["matched_tx_GD-3004", "internal_dup_confirmed"]
 
@@ -221,3 +230,30 @@ def test_v1_real_upstream_seam_auth_complaint_engine_and_proposal():
         detail = client.get(f"/api/v1/tickets/{ticket_id}", headers=headers)
         assert executed.json()["status"] == "EXECUTED"
         assert detail.json()["state"] == "EXECUTED"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "scenario,expected", [("normal", "PENDING_HUMAN_REVIEW"), ("double_click", "PENDING_APPROVAL")]
+)
+async def test_external_payment_evidence_flow(engine_database, monkeypatch, scenario, expected):
+    from types import SimpleNamespace
+    from sqlalchemy.orm import Session
+    from src.api import payments
+
+    monkeypatch.setattr(payments, "get_settings", lambda: SimpleNamespace(enable_fault_injection=True))
+    with Session(engine_database) as db:
+        request = payments.PaymentRequest(
+            idempotency_key="external-pay",
+            merchant_id="m_ext_01",
+            amount=100000,
+            reference_code="order-example",
+            scenario=scenario,
+        )
+        payment = payments.create_payment(request, "cus_882", db)
+    result = await agent.ainvoke(_ticket(tx_id=payment.tx_id, category="tru_tien_hai_lan"))
+    assert result["state"] == expected
+    if scenario == "double_click":
+        assert result["proposal"]["amount"] == 100000
+    else:
+        assert not result.get("proposal")

@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { ReturnInbox } from "../features/wallet/ReturnInbox";
 import { AppLink } from "../components/AppLink";
 import { CustomerShell } from "../components/CustomerShell";
 import { Alert, Badge, Button, EmptyState, Skeleton } from "../components/ui";
@@ -74,6 +75,7 @@ export default function WalletPage() {
           </Button>
         </div>
 
+        <ReturnInbox refresh={reload} />
         <section className="section-block">
           <h2>Lịch sử giao dịch</h2>
           {loading && transactions.length === 0 ? (
